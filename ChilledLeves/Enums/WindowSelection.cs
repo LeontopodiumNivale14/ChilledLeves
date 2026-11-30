@@ -12,6 +12,7 @@ public enum WindowSelection
     NpcInfo = 7,
     RouteEditor = 8,
     SavedList = 9,
+    PluginInfo = 10,
 
     Debug = 100,
 }

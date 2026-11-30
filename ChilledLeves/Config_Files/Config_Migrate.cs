@@ -1,7 +1,4 @@
-﻿using ChilledLeves.Utilities.LeveData;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using ChilledLeves.Utilities.LeveSheets;
 
 namespace ChilledLeves.Config_Files
 {
@@ -9,7 +6,7 @@ namespace ChilledLeves.Config_Files
     {
         public static void UpdateConfig()
         {
-            foreach (var leve in LeveInfo.Leve_SheetInfo)
+            foreach (var leve in SheetInfo.LeveInfo)
             {
                 if (!C.LeveList.ContainsKey(leve.Key))
                     C.LeveList[leve.Key] = 0;

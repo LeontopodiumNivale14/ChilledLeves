@@ -1,10 +1,8 @@
-﻿using ChilledLeves.Enums;
+﻿using ChilledLeves.Gui;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ECommons.ExcelServices;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace ChilledLeves.Ui.DebugTabs
 {
@@ -21,26 +19,26 @@ namespace ChilledLeves.Ui.DebugTabs
                 ImGui.TableSetupColumn("Name");
                 ImGui.TableSetupColumn("Map Info");
 
-                foreach (var leve in LeveInfo.Leve_SheetInfo.Where(x => gatherClasses.Contains(x.Value.Job)))
+                foreach (var leve in SheetInfo.LeveInfo.Where(x => gatherClasses.Contains(x.Value.Job)))
                 {
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
                     ImGui.Text($"{leve.Key}");
 
                     ImGui.TableNextColumn();
-                    var image = LeveInfo.Assignment_IconDict[leve.Value.JobAssignmentType].ColorIcon;
-                    ImGui.Image(image.GetWrapOrEmpty().Handle, new Vector2(24, 24));
+                    var iconInfo = SheetInfo.AssignmentIcons[leve.Value.JobAssignmentType];
+                    GameIcons.DrawInline(iconInfo.IconId, false);
 
                     ImGui.TableNextColumn();
-                    ImGui.Text($"{leve.Value.LeveName}");
+                    ImGui.Text($"{leve.Value.Name}");
 
-                    var mapInfo = leve.Value.Gather_MapInfo;
+                    var mapInfo = leve.Value.GatherArea;
 
                     ImGui.TableNextColumn();
-                    if (ImGuiEx.IconButton(FontAwesomeIcon.Flag, $"{leve.Value.LeveName}_Location"))
+                    if (ImGuiEx.IconButton(FontAwesomeIcon.Flag, $"{leve.Value.Name}_Location"))
                     {
                         // Utils.SetFlagForNPC(mapInfo.TerritoryId, mapInfo.Location.X, mapInfo.Location.Z);
-                        Utils.SetGatheringRingFromWorld(mapInfo.TerritoryId, mapInfo.Location, mapInfo.Radius, $"{leve.Value.LeveName}");
+                        Utils.SetGatheringRingFromWorld(mapInfo.TerritoryId, mapInfo.Location, mapInfo.Radius, $"{leve.Value.Name}");
                     }
                     if (ImGui.IsItemHovered())
                     {

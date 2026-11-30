@@ -1,10 +1,9 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Gui;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using ECommons.ExcelServices;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info;
 
@@ -222,7 +221,7 @@ internal class Leve_MainTab
 
         var globalScale = ImGuiHelpers.GlobalScale;
         var size = new Vector2(28 * globalScale, 28 * globalScale);
-        var iconId = LeveInfo.Assignment_IconDict[selectedClass].IconId;
+        var iconId = SheetInfo.AssignmentIcons[selectedClass].IconId;
 
         bool clicked = GameIcons.DrawButton(iconId, $"jobtoggle_{selectedClass}", size, grey: !enabled);
 

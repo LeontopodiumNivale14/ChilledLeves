@@ -9,7 +9,7 @@ using ChilledLeves.Ui;
 using ChilledLeves.Ui.DebugTabs;
 using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.GatheringHelper;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using ECommons.Automation.NeoTaskManager;
 using ECommons.Configuration;
@@ -44,6 +44,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     internal PandoraIPC pandora;
     internal ArtisanIPC artisan;
     internal GatherChill gatherChill;
+    internal AutoRetainerIPC autoRetainer;
 
     // Pictoservice dependency
     public static PctContext PictoService;
@@ -81,6 +82,7 @@ public sealed class ChilledLeves : IDalamudPlugin
         pandora = new();
         artisan = new();
         gatherChill = new();
+        autoRetainer = new();
 
         // all the windows
         windowSystem = new();
@@ -116,15 +118,11 @@ public sealed class ChilledLeves : IDalamudPlugin
         Svc.Framework.Update += Tick;
 
         ExcelHelper.Init();
+        SheetInfo.GenerateSheetInfo();
         Config_Migrate.UpdateConfig();
-        LeveInfo.PopulateLeveInfo();
-        LeveInfo.UpdateLeves();
-        LeveInfo.Update_ARRGrind();
         RouteLoader.LoadAllRoutes();
         RouteLoader.LoadExternalRoutes();
-        LeveInfo.UpdateSelectString();
         Gather_Util.Update_GatheringDetails();
-        LeveInfo.LoadCuratedLevepacks();
     }
 
     private void Tick(object _)

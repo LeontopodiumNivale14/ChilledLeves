@@ -98,6 +98,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
         private static bool EditName = false;
         private static int NameEditId = -1;
         private static string profileName = "";
+        private static float _profileHeaderHeight = 100f;
 
         private static Job selectedJob = Job.MIN;
         private static Gather_Enums selectedBuff = Gather_Enums.BoonIncrease_1;
@@ -125,7 +126,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 // If a user mentions something about it, I should just bump it to like 4.8
 
                 float headerHeight = ImGui.GetFrameHeightWithSpacing() * 4.4f;
-                using (var headerChild = ImRaii.Child("Gather Buff: Profile Header", new(rightColumnWidth, headerHeight), true))
+                using (var headerChild = ImRaii.Child("Gather Buff: Profile Header", new(rightColumnWidth, _profileHeaderHeight), true))
                 {
                     if (headerChild.Success)
                         DrawProfileHeader(gatherProfile);
@@ -242,6 +243,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 }
                 ruleCount += 1;
             }
+            _profileHeaderHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
         }
 
         private static unsafe void DrawBuffPriorityList(GatherProfile gatherProfile)

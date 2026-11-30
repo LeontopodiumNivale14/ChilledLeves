@@ -266,22 +266,6 @@ public static partial class Utils
             MoveTo = new(50.37f, -12.02f, 68.09f),
         },
 
-
-
-        #endregion
-
-        #region Idyllshire
-
-        [75] = new()
-        {
-            ShardId = 75,
-            TerritoryId = 478,
-            ValidTerritories = new() { 478 },
-            Position = new(74.84f, 209.25f, -16.63f),
-            MoveTo = new(66.19f, 207.46f, -14.87f),
-            InteractDistance = 11,
-        },
-
         #endregion
 
         #region The Pillars
@@ -326,6 +310,20 @@ public static partial class Utils
             ValidTerritories = new() { 419, 418 },
             Position = new(0.02f, 16.53f, -32.52f),
             MoveTo = new(0.04f, 16.02f, -34.76f),
+        },
+
+        #endregion
+
+        #region Idyllshire
+
+        [75] = new()
+        {
+            ShardId = 75,
+            TerritoryId = 478,
+            ValidTerritories = new() { 478 },
+            Position = new(74.84f, 209.25f, -16.63f),
+            MoveTo = new(66.19f, 207.46f, -14.87f),
+            InteractDistance = 11,
         },
 
         #endregion

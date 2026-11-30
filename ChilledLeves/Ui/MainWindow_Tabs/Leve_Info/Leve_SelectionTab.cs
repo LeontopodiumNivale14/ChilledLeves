@@ -1,8 +1,7 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Gui;
-using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility;
 using ECommons.ExcelServices;
 using System.Collections.Generic;
@@ -18,8 +17,8 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
         public static void Draw()
         {
-            var sortedLeves = LeveInfo.Leve_SheetInfo
-                .Where(x => LeveInfo.Assignment_IconDict.ContainsKey(x.Value.JobAssignmentType))
+            var sortedLeves = SheetInfo.LeveInfo
+                .Where(x => SheetInfo.AssignmentIcons.ContainsKey(x.Value.JobAssignmentType))
                 .OrderBy(x => x.Value.Job)
                 .ThenBy(x => x.Key)
                 .ToList();
@@ -83,7 +82,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                             {
                                 Silent = true,
                                 Message = "[Chilled Leves] Hey! This kind of leve can only be run in Gathering Grind Mode. " +
-                                          $"If you would like to run \"{leveId.Value.LeveName}\", please use that mode instead.",
+                                          $"If you would like to run \"{leveId.Value.Name}\", please use that mode instead.",
                                 Name = "Chilled Leves",
                             });
                         }
@@ -101,7 +100,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
                     // JobIcon
                     ImGui.TableNextColumn();
-                    GameIcons.DrawInlineOrIcon(LeveInfo.Assignment_IconDict[leveId.Value.JobAssignmentType].IconId, FontAwesomeIcon.Book);
+                    GameIcons.DrawInlineOrIcon(SheetInfo.AssignmentIcons[leveId.Value.JobAssignmentType].IconId, FontAwesomeIcon.Book);
 
                     // Favorite icon
                     ImGui.TableNextColumn();
@@ -120,7 +119,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                     ImGui.TableNextColumn();
                     ImGui.AlignTextToFramePadding();
                     Utils.ShowWarning(leveId.Key);
-                    ImGui.Text($"{leveId.Value.LeveName}");
+                    ImGui.Text($"{leveId.Value.Name}");
                 }
 
                 ImGui.EndTable();
@@ -129,7 +128,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
         private static bool LeveFilter(uint leveId)
         {
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var leve))
+            if (SheetInfo.LeveInfo.TryGetValue(leveId, out var leve))
             {
                 bool showLeve = true;
 
@@ -150,7 +149,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                 if (!string.IsNullOrEmpty(Leve_Name))
                 {
                     var compareInfo = CultureInfo.InvariantCulture.CompareInfo;
-                    showLeve &= compareInfo.IndexOf(leve.LeveName, Leve_Name, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+                    showLeve &= compareInfo.IndexOf(leve.Name, Leve_Name, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
                 }
 
                 // Level comparison

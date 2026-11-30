@@ -2,9 +2,9 @@
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using System.Collections.Generic;
 
-namespace ChilledLeves.Utilities.LeveData;
+namespace ChilledLeves.Utilities.LeveSheets;
 
-public static partial class LeveInfo
+public static partial class SheetInfo
 {
     public static unsafe GuildleveAssignmentEventHandler* GetHandler()
     {

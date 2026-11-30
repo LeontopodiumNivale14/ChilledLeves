@@ -3,7 +3,7 @@ using ChilledLeves.Gui;
 using ChilledLeves.Scheduler;
 using ChilledLeves.Ui.Tables;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs
 {
-    internal class Leve_ARRGrind
+    internal class Leve_GatherGrind
     {
 
         // TODO IDEAS:
@@ -61,7 +61,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                         SchedulerMain.DisablePlugin();
                     }
 
-                    if (LeveInfo.Levemete_Info.TryGetValue(selectedNpc, out var npcInfo))
+                    if (SheetInfo.Levemetes.TryGetValue(selectedNpc, out var npcInfo))
                     {
                         using (var table = ImRaii.Table("Settings", 3, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.Borders))
                         {
@@ -105,7 +105,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             ImGui.Text("Selected Job:");
 
                             ImGui.TableNextColumn();
-                            var className = LeveInfo.Assignment_IconDict[selectedJob].Name;
+                            var className = SheetInfo.AssignmentIcons[selectedJob].Name;
                             ImGui.AlignTextToFramePadding();
                             ImGui.Text($"{className}");
 
@@ -142,7 +142,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             {
                                 var fullList = C.ARR_LevemetPriority[selectedNpc];
 
-                                SortInPlace(fullList, x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType == selectedJob, selectedOption);
+                                SortInPlace(fullList, x => SheetInfo.LeveInfo[x].JobAssignmentType == selectedJob, selectedOption);
                                 C.Save();
                             }
 
@@ -178,9 +178,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     if (!ARR_LeveInfo.Success)
                         return;
 
-                    if (LeveInfo.Levemete_Info.TryGetValue(selectedNpc, out var vendorInfo))
+                    if (SheetInfo.Levemetes.TryGetValue(selectedNpc, out var vendorInfo))
                     {
-                        var leveList = vendorInfo.Leves.Where(x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType == selectedJob).ToList();
+                        var leveList = vendorInfo.Leves.Where(x => SheetInfo.LeveInfo[x].JobAssignmentType == selectedJob).ToList();
 
                         if (leveList.Count() != 0)
                         {
@@ -203,13 +203,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 ImGui.TableHeadersRow();
 
                                 var fullList = C.ARR_LevemetPriority[selectedNpc];
-                                var validLeves = fullList.Where(x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType == selectedJob).ToList();
+                                var validLeves = fullList.Where(x => SheetInfo.LeveInfo[x].JobAssignmentType == selectedJob).ToList();
 
                                 for (int i = 0; i < validLeves.Count(); i++)
                                 {
                                     var leve = validLeves[i];
-                                    var sheetInfo = LeveInfo.Leve_SheetInfo[leve];
-                                    ImGui.PushID($"{leve}_{sheetInfo.LeveName}");
+                                    var sheetInfo = SheetInfo.LeveInfo[leve];
+                                    ImGui.PushID($"{leve}_{sheetInfo.Name}");
 
                                     ImGui.TableNextRow();
                                     _leveDragDrop.NextRow();
@@ -224,11 +224,11 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                     ImGui.Text($"{leve}");
 
                                     ImGui.TableNextColumn();
-                                    GameIcons.DrawInlineOrIcon(LeveInfo.Assignment_IconDict[sheetInfo.JobAssignmentType].IconId, FontAwesomeIcon.Book);
+                                    GameIcons.DrawInlineOrIcon(SheetInfo.AssignmentIcons[sheetInfo.JobAssignmentType].IconId, FontAwesomeIcon.Book);
 
                                     ImGui.TableNextColumn();
-                                    uint statusId = Utils.Leve_IsComplete(leve) ? LeveInfo.Leve_State[Leve_Status.NotComplete] : LeveInfo.Leve_State[Leve_Status.Complete];
-                                    ImGui_Ice.ImageButtonWithText(statusId, $"{sheetInfo.AllowanceCost}", sheetInfo.LeveName, sidePadding: 4);
+                                    uint statusId = Utils.Leve_IsComplete(leve) ? SheetInfo.LeveIcons[Leve_Status.NotComplete] : SheetInfo.LeveIcons[Leve_Status.Complete];
+                                    ImGui_Ice.ImageButtonWithText(statusId, $"{sheetInfo.AllowanceCost}", sheetInfo.Name, sidePadding: 4);
 
                                     ImGui.TableNextColumn();
                                     ImGui.AlignTextToFramePadding();
@@ -236,15 +236,15 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                                     ImGui.TableNextColumn();
                                     ImGui.AlignTextToFramePadding();
-                                    ImGui.Text($"{sheetInfo.LeveName}");
+                                    ImGui.Text($"{sheetInfo.Name}");
 
                                     var currentAmount = 0;
                                     var neededAmount = 0;
 
-                                    if (LeveInfo.LeveJobs_Material.Contains(sheetInfo.Job))
+                                    if (SheetInfo.LeveJobs_Material.Contains(sheetInfo.Job))
                                     {
-                                        var materialInfo = sheetInfo.MaterialInfo;
-                                        var itemId = materialInfo.Item_Id;
+                                        var materialInfo = sheetInfo.MaterialTurnin;
+                                        var itemId = materialInfo.ItemId;
 
                                         currentAmount = Utils.GetItemCount(itemId);
                                         neededAmount = Utils.Leve_RequiredAmount(materialInfo);
@@ -253,7 +253,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                         ImGui_Ice.ImageButtonWithText(materialInfo.IconId, $"{neededAmount}", "NeedAmount");
                                         if (ImGui.IsItemHovered())
                                         {
-                                            ImGui.SetTooltip($"{materialInfo.Item_Name}");
+                                            ImGui.SetTooltip($"{materialInfo.ItemName}");
                                         }
 
                                         ImGui.TableNextColumn();
@@ -347,7 +347,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         private static void DrawIcon(AssignmentType type, Vector2 iconSize)
         {
-            var iconId = LeveInfo.Assignment_IconDict[type].IconId;
+            var iconId = SheetInfo.AssignmentIcons[type].IconId;
             GameIcons.DrawInline(iconId);
         }
 
@@ -373,7 +373,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
         private static void JobToggleButton(AssignmentType selectedClass)
         {
             bool enabled = C.ARR_SelectedAssignment == selectedClass;
-            var iconId = LeveInfo.Assignment_IconDict[selectedClass].IconId;
+            var iconId = SheetInfo.AssignmentIcons[selectedClass].IconId;
 
             // Resolve colors up front based on theme + enabled state
             Vector4 bgColor;
@@ -525,9 +525,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
 
         private static uint GetLevel(uint leveId)
-            => LeveInfo.Leve_SheetInfo[leveId].Level; // swap in whatever your sheet info calls the level
+            => SheetInfo.LeveInfo[leveId].Level; // swap in whatever your sheet info calls the level
 
         private static int GetAllowance(uint leveId)
-            => LeveInfo.Leve_SheetInfo[leveId].AllowanceCost;
+            => SheetInfo.LeveInfo[leveId].AllowanceCost;
     }
 }

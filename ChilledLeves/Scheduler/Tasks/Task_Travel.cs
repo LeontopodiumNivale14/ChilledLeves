@@ -1,7 +1,7 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
@@ -10,7 +10,7 @@ namespace ChilledLeves.Scheduler.Tasks
 {
     internal class Task_Travel
     {
-        public static bool AethernetTask_Grab(LeveInfo.Info_Vendor vendorInfo)
+        public static bool AethernetTask_Grab(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Travel: Navmesh Check";
 
@@ -46,7 +46,7 @@ namespace ChilledLeves.Scheduler.Tasks
             return false;
         }
 
-        public static bool AethernetTask_Turnin(LeveInfo.Info_Vendor vendorInfo)
+        public static bool AethernetTask_Turnin(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Travel: Navmesh Check";
 

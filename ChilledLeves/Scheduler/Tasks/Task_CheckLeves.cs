@@ -1,6 +1,6 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using ECommons.GameHelpers;
 using System.Collections.Generic;
@@ -25,21 +25,21 @@ namespace ChilledLeves.Scheduler.Tasks
             List<uint> activeGatheringLeves = [];
 
             var npcInfo = C.ARR_LevemetPriority[C.ARR_NpcId];
-            var npcList = npcInfo.Where(x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType == C.ARR_SelectedAssignment);
+            var npcList = npcInfo.Where(x => SheetInfo.LeveInfo[x].JobAssignmentType == C.ARR_SelectedAssignment);
 
 
             foreach (var leve in currentLeves)
             {
                 if (C.LeveOrder.Contains(leve) || (Leve_Helper.SelectedMode == ModeSelection.ARR_Grind && npcList.Contains(leve)))
                 {
-                    if (LeveInfo.Leve_SheetInfo.TryGetValue(leve, out var sheetInfo))
+                    if (SheetInfo.LeveInfo.TryGetValue(leve, out var sheetInfo))
                     {
-                        if (LeveInfo.LeveJobs_Material.Contains(sheetInfo.Job))
+                        if (SheetInfo.LeveJobs_Material.Contains(sheetInfo.Job))
                         {
-                            var materialInfo = sheetInfo.MaterialInfo;
+                            var materialInfo = sheetInfo.MaterialTurnin;
                             var neededAmount = Utils.Leve_RequiredAmount(materialInfo);
 
-                            if (Utils.GetItemCount(materialInfo.Item_Id) >= neededAmount)
+                            if (Utils.GetItemCount(materialInfo.ItemId) >= neededAmount)
                             {
                                 if (turninLeve == 0)
                                 {
@@ -50,7 +50,7 @@ namespace ChilledLeves.Scheduler.Tasks
                                 continue;
                             }
                         }
-                        else if (LeveInfo.LeveJobs_Gathering.Contains(sheetInfo.Job))
+                        else if (SheetInfo.LeveJobs_Gathering.Contains(sheetInfo.Job))
                         {
                             var currentSeq = Utils.Leve_Sequence(leve);
 
@@ -134,7 +134,7 @@ namespace ChilledLeves.Scheduler.Tasks
             List<uint> levesToRemove = new();
             foreach (var leve in C.LeveOrder)
             {
-                if (LeveInfo.Leve_SheetInfo.TryGetValue(leve, out var sheetInfo))
+                if (SheetInfo.LeveInfo.TryGetValue(leve, out var sheetInfo))
                 {
                     if (C.LeveList[leve] > 0)
                     {
@@ -146,7 +146,7 @@ namespace ChilledLeves.Scheduler.Tasks
                         if (Utils.PotentionalLeve(leve, tag))
                         {
                             IceLogging.Verbose($"Found a leve that isnt' at a count of 0! And hopefully it's one we can actually grab...", tag);
-                            IceLogging.Verbose($"Queueing up the following leve: [{leve}] | Name: {sheetInfo.LeveName}", tag);
+                            IceLogging.Verbose($"Queueing up the following leve: [{leve}] | Name: {sheetInfo.Name}", tag);
                             Leve_Helper.LeveToGrab = leve;
                             break;
                         }
@@ -211,9 +211,9 @@ namespace ChilledLeves.Scheduler.Tasks
             bool reachedLevel = false;
             bool skippedForAllowance = false;
 
-            foreach (var leve in npcList.Where(x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType == job))
+            foreach (var leve in npcList.Where(x => SheetInfo.LeveInfo[x].JobAssignmentType == job))
             {
-                var sheetInfo = LeveInfo.Leve_SheetInfo[leve];
+                var sheetInfo = SheetInfo.LeveInfo[leve];
 
                 if (condition is StopConditions.Level && Player.GetLevel(sheetInfo.Job) >= C.ARR_StopLevel)
                 {

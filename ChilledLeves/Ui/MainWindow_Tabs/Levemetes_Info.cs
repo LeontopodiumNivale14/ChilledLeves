@@ -1,18 +1,17 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Gui;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using ECommons.ExcelServices;
 using System.Collections.Generic;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs
 {
     internal class Levemetes_Info
     {
-        private static List<KeyValuePair<uint, LeveInfo.Info_Vendor>> _validNpcs = new();
+        private static List<KeyValuePair<uint, SheetInfo.VendorEntry>> _validNpcs = new();
         private static uint _selectedNpc = 0;
         private static AssignmentType _selectedType = AssignmentType.None;
         private static readonly List<AssignmentType> _jobOrder = new()
@@ -53,7 +52,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                     if (_validNpcs.Count() is 0)
                     {
-                        _validNpcs = LeveInfo.Levemete_Info
+                        _validNpcs = SheetInfo.Levemetes
                         .Where(x => x.Value.Leves.Count != 0)
                         .OrderBy(x => x.Value.TerritoryId)
                         .ToList();
@@ -94,7 +93,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (!child_NpcInfo.Success)
                     return;
 
-                if (LeveInfo.Levemete_Info.TryGetValue(_selectedNpc, out var npcInfo))
+                if (SheetInfo.Levemetes.TryGetValue(_selectedNpc, out var npcInfo))
                 {
                     if (ImGui.Button($"Npc: {npcInfo.Name}"))
                     {
@@ -108,7 +107,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     Dictionary<AssignmentType, List<uint>> JobLeves = new();
                     foreach (var leve in npcInfo.Leves)
                     {
-                        if (LeveInfo.Leve_SheetInfo.TryGetValue(leve, out var leveInfo))
+                        if (SheetInfo.LeveInfo.TryGetValue(leve, out var leveInfo))
                         {
                             if (JobLeves.ContainsKey(leveInfo.JobAssignmentType))
                             {
@@ -164,9 +163,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             if (!JobLeves.TryGetValue(job, out var leves))
                                 continue;
 
-                            foreach (var leveId in leves.OrderBy(id => LeveInfo.Leve_SheetInfo[id].Level))
+                            foreach (var leveId in leves.OrderBy(id => SheetInfo.LeveInfo[id].Level))
                             {
-                                if (LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var sheetInfo))
+                                if (SheetInfo.LeveInfo.TryGetValue(leveId, out var sheetInfo))
                                 {
                                     ImGui.TableNextRow();
                                     ImGui.TableSetColumnIndex(0);
@@ -174,10 +173,10 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                     ImGui.Text($"{leveId}");
 
                                     ImGui.TableNextColumn();
-                                    GameIcons.DrawInline(LeveInfo.Assignment_IconDict[sheetInfo.JobAssignmentType].IconId);
+                                    GameIcons.DrawInline(SheetInfo.AssignmentIcons[sheetInfo.JobAssignmentType].IconId);
 
                                     ImGui.TableNextColumn();
-                                    uint statusId = Utils.Leve_IsComplete(leveId) ? LeveInfo.Leve_State[Leve_Status.NotComplete] : LeveInfo.Leve_State[Leve_Status.Complete];
+                                    uint statusId = Utils.Leve_IsComplete(leveId) ? SheetInfo.LeveIcons[Leve_Status.NotComplete] : SheetInfo.LeveIcons[Leve_Status.Complete];
                                     GameIcons.DrawInline(statusId, false);
 
                                     ImGui.TableNextColumn();
@@ -186,7 +185,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                                     ImGui.TableNextColumn();
                                     ImGui.AlignTextToFramePadding();
-                                    ImGui.Text($"{sheetInfo.LeveName}");
+                                    ImGui.Text($"{sheetInfo.Name}");
                                 }
                             }
                         }
@@ -255,7 +254,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
             var globalScale = ImGuiHelpers.GlobalScale;
             var size = new Vector2(28 * globalScale, 28 * globalScale);
-            var iconId = LeveInfo.Assignment_IconDict[selectedClass].IconId;
+            var iconId = SheetInfo.AssignmentIcons[selectedClass].IconId;
 
             bool clicked = GameIcons.DrawButton(iconId, $"jobtoggle_{selectedClass}", size, grey: !enabled);
 

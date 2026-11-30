@@ -1,6 +1,6 @@
 ﻿using ChilledLeves.Gui;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using System.Collections.Generic;
@@ -16,10 +16,10 @@ internal static unsafe class Ui_LeveInfo
 
             if (ImGui.Button("Check Handlers"))
             {
-                LeveInfo.DebugDumpHandlerState();
+                SheetInfo.DebugDumpHandlerState();
             }
 
-            var handler = LeveInfo.GetHandler();
+            var handler = SheetInfo.GetHandler();
             if (handler == null)
             {
                 ImGui.TextDisabled("No active GuildleveAssignmentEventHandler found.");
@@ -45,7 +45,7 @@ internal static unsafe class Ui_LeveInfo
 
     private static void DrawLeveTable(GuildleveAssignmentEventHandler* handler)
     {
-        var leves = LeveInfo.GetVisibleLeves(handler);
+        var leves = SheetInfo.GetVisibleLeves(handler);
 
         if (leves.Count() != 0)
         {
@@ -117,7 +117,7 @@ internal static unsafe class Ui_LeveInfo
     {
         List<uint> newLeves = new();
 
-        if (!LeveInfo.Levemete_Info.TryGetValue(baseId, out var vendorInfo))
+        if (!SheetInfo.Levemetes.TryGetValue(baseId, out var vendorInfo))
             return newLeves;
 
         foreach (var leve in leves)
@@ -143,7 +143,7 @@ internal static unsafe class Ui_LeveInfo
     {
         var baseId = Svc.Targets.Target.BaseId;
 
-        if (!LeveInfo.Levemete_Info.TryGetValue(baseId, out var vendorInfo))
+        if (!SheetInfo.Levemetes.TryGetValue(baseId, out var vendorInfo))
             return GetNewLeves(leves, baseId);
 
         List<uint> allLeves = new(vendorInfo.Leves);

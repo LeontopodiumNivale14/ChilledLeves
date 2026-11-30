@@ -1,4 +1,5 @@
-﻿using ChilledLeves.Utilities.LogInfo;
+﻿using ChilledLeves.Ui.MainWindow_Tabs.Leve_Info;
+using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Memory;
 using ECommons.ExcelServices;
 using ECommons.Logging;
@@ -39,6 +40,8 @@ public unsafe class GuildLeve : AddonMasterBase<AddonGuildLeve>
     public AtkComponentRadioButton* WeaverButton => Addon->GetComponentNodeById(20)->GetAsAtkComponentRadioButton();
     public AtkComponentRadioButton* AlchemistButton => Addon->GetComponentNodeById(21)->GetAsAtkComponentRadioButton();
     public AtkComponentRadioButton* CulinarianButton => Addon->GetComponentNodeById(22)->GetAsAtkComponentRadioButton();
+
+    // Stb+ Buttons. They stopped making battle leves here
     public AtkComponentRadioButton* FieldCraftButton => Addon->GetComponentNodeById(12)->GetAsAtkComponentRadioButton();
     public AtkComponentRadioButton* TradeCraftButton => Addon->GetComponentNodeById(13)->GetAsAtkComponentRadioButton();
 
@@ -46,6 +49,171 @@ public unsafe class GuildLeve : AddonMasterBase<AddonGuildLeve>
     public AtkComponentRadioButton* TradeCraft_Button => Addon->GetComponentNodeById(11)->GetAsAtkComponentRadioButton();
     public AtkComponentRadioButton* FieldCraft_Button => Addon->GetComponentNodeById(10)->GetAsAtkComponentRadioButton();
     public AtkComponentRadioButton* Battlecraft_Button => Addon->GetComponentNodeById(9)->GetAsAtkComponentRadioButton();
+
+    public bool SelectJob(Job job, uint level)
+    {
+        string tag = "GuildLeve Addon: Correct Tab";
+
+        if ((uint)job >= 19)
+        {
+            if (EzThrottler.Throttle("GuildLeve Error"))
+                IceLogging.Error("Somehow we're outside the range of the job we're expecting??? Gonna exit here", tag);
+            return false;
+        }
+
+        IceLogging.Verbose($"Report: Job: {job} | Level: {level}", tag);
+
+        if (level < 60)
+        {
+            // Battle / Fieldcraft / Tradecraft Buttons (ARR->HW Stuff)
+            if (job is Job.FSH or Job.BTN or Job.MIN)
+            {
+                IceLogging.Verbose("Gather job below 60", tag);
+                if (!FieldCraft_Button->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting Fieldcraft"))
+                    {
+                        ClickButtonIfEnabled(FieldCraft_Button);
+                        FieldCraft_Button->IsSelected = true;
+                        FieldCraft_Button->SetActive();
+                    }
+                    return false;
+                }
+
+                IceLogging.Verbose($"Fieldcraft Button is selected", tag);
+                var radioId = (uint)job - 1;
+                var radioButton = Addon->GetComponentNodeById(radioId)->GetAsAtkComponentRadioButton();
+
+                if (!radioButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting job button"))
+                    {
+                        IceLogging.Verbose($"Selecting the proper job button... hopefully. Job: {job}", tag);
+                        ClickButtonIfEnabled(radioButton);
+                        radioButton->IsSelected = true;
+                        radioButton->SetActive();
+                    }
+                    return false;
+                }
+                IceLogging.Verbose($"Fieldcraft job button is selected, continuing", tag);
+
+                return true;
+            }
+            else
+            {
+                IceLogging.Verbose("Crafter job below 60", tag);
+                if (!TradeCraft_Button->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting Fieldcraft"))
+                    {
+                        ClickButtonIfEnabled(TradeCraft_Button);
+                        TradeCraft_Button->IsSelected = true;
+                        TradeCraft_Button->SetActive();
+                    }
+                    return false;
+                }
+
+                var radioId = (uint)job + 7;
+                var radioButton = Addon->GetComponentNodeById(radioId)->GetAsAtkComponentRadioButton();
+
+                IceLogging.Verbose("Tradecraft button selected", tag);
+                if (!radioButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting job button"))
+                    {
+                        IceLogging.Verbose($"Selecting the proper job button... hopefully. Job: {job}", tag);
+                        ClickButtonIfEnabled(radioButton);
+                        radioButton->IsSelected = true;
+                        radioButton->SetActive();
+                    }
+                    return false;
+                }
+
+                IceLogging.Verbose("Tradecraft job button is selected, continuing", tag);
+                return true;
+            }
+        }
+        else if (level >= 60)
+        {
+            // Fieldcraft / Tradecraft Buttons (Stb+ Stuff)
+            if (job is Job.FSH or Job.BTN or Job.MIN)
+            {
+                IceLogging.Verbose("Gather job is Stb+", tag);
+                if (!FieldCraftButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting Fieldcraft"))
+                    {
+                        ClickButtonIfEnabled(FieldCraftButton);
+                        FieldCraftButton->IsSelected = true;
+                        FieldCraftButton->SetActive();
+                    }
+                    return false;
+                }
+
+                var radioId = (uint)job - 1;
+                var radioButton = Addon->GetComponentNodeById(radioId)->GetAsAtkComponentRadioButton();
+
+                IceLogging.Verbose($"Fieldcraft Button is selected", tag);
+                if (!radioButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting job button"))
+                    {
+                        IceLogging.Verbose($"Selecting the proper job button... hopefully. Job: {job}", tag);
+                        ClickButtonIfEnabled(radioButton);
+                        radioButton->IsSelected = true;
+                        radioButton->SetActive();
+                    }
+                    return false;
+                }
+
+                IceLogging.Verbose("Fieldcraft job button is selected, continuing", tag);
+                return true;
+            }
+            else
+            {
+                IceLogging.Verbose("Crafter job is Stb+", tag);
+                if (!TradeCraftButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting Fieldcraft"))
+                    {
+                        ClickButtonIfEnabled(TradeCraftButton);
+                        TradeCraftButton->IsSelected = true;
+                        TradeCraftButton->SetActive();
+                    }
+                    return false;
+                }
+
+                var radioId = (uint)job + 7;
+                var radioButton = Addon->GetComponentNodeById(radioId)->GetAsAtkComponentRadioButton();
+
+                IceLogging.Verbose($"Tradecraft Button is selected", tag);
+                if (!radioButton->IsSelected)
+                {
+                    if (EzThrottler.Throttle("Selecting job button"))
+                    {
+                        IceLogging.Verbose($"Selecting the proper job button... hopefully. Job: {job}", tag);
+                        ClickButtonIfEnabled(radioButton);
+                        radioButton->IsSelected = true;
+                        radioButton->SetActive();
+                    }
+                    return false;
+                }
+
+                IceLogging.Verbose("Tradecraft job button is selected, continuing", tag);
+
+                return true;
+            }
+        }
+        else
+        {
+            if (EzThrottler.Throttle("No range???"))
+                IceLogging.Error("We should theoretically never be here... unless there's an addon race happening", tag);
+        }
+
+        return false;
+    }
+
+    /*
     public bool SelectJob(Job job, uint level)
     {
         if ((uint)job >= 19)
@@ -91,6 +259,7 @@ public unsafe class GuildLeve : AddonMasterBase<AddonGuildLeve>
             return true;
         }
     }
+    */
     private static bool IsCategoryActive(AtkComponentRadioButton* button)
     {
         if (button == null) return false;
@@ -146,7 +315,6 @@ public unsafe class GuildLeve : AddonMasterBase<AddonGuildLeve>
             }
         }
     }
-
     public void Close(GuildLeve master)
     {
         Callback.Fire(master.Base, true, -1);

@@ -1,11 +1,7 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ECommons.UIHelpers.AddonMasterImplementations;
-using FFXIVClientStructs.STD.Helper;
-using System;
 using System.Collections.Generic;
-using System.Text;
 using static ECommons.UIHelpers.AddonMasterImplementations.AddonMaster;
 
 namespace ChilledLeves.Ui.DebugTabs
@@ -68,7 +64,7 @@ namespace ChilledLeves.Ui.DebugTabs
 
         public static void SelectLeveKind(SelectString addon, LeveKind kind)
         {
-            if (!LeveInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
+            if (!SheetInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
             {
                 Message = "No target text found in dictionary";
                 return;

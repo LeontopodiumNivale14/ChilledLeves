@@ -45,6 +45,7 @@ namespace ChilledLeves.Ui
             ["Debug: Callbacks"] = () => AddonDebugTab.Draw(),
             ["Debug: Teleport"] = () => Debug_Teleport.Draw(),
             ["Debug: Curated List"] = () => Ui_CuratedList.Draw(),
+            ["Debug: Export Leves"] = () => Debug_LeveExport.Draw(),
         };
 
         public override void Draw()

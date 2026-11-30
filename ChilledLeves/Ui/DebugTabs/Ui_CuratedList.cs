@@ -1,11 +1,8 @@
-﻿using ChilledLeves.Utilities.LeveData;
+﻿using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.Serialization;
-using System.Text;
 using System.Text.Json;
 
 namespace ChilledLeves.Ui.DebugTabs
@@ -89,7 +86,7 @@ namespace ChilledLeves.Ui.DebugTabs
                 DrawListCheckbox(list);
         }
 
-        private static void DrawFolder(LeveInfo.SavedFolder folder)
+        private static void DrawFolder(SheetInfo.SavedFolder folder)
         {
             using var id = ImRaii.PushId($"export_folder_{folder.Id}");
 
@@ -116,7 +113,7 @@ namespace ChilledLeves.Ui.DebugTabs
                 DrawListCheckbox(list);
         }
 
-        private static void DrawListCheckbox(LeveInfo.SavedList list)
+        private static void DrawListCheckbox(SheetInfo.SavedList list)
         {
             using var id = ImRaii.PushId($"export_list_{list.Id}");
 
@@ -168,7 +165,7 @@ namespace ChilledLeves.Ui.DebugTabs
 
         private static void BuildJson()
         {
-            var export = new List<LeveInfo.SavedList>();
+            var export = new List<SheetInfo.SavedList>();
             var skipped = 0;
             var nextId = _startId;
 
@@ -177,11 +174,11 @@ namespace ChilledLeves.Ui.DebugTabs
                 if (!_selected.Contains(list.Id))
                     continue;
 
-                var playlist = new List<LeveInfo.Info_List>();
+                var playlist = new List<SheetInfo.Info_List>();
                 foreach (var leve in list.Playlist)
                 {
                     // Drop leves that don't exist in the sheet, they'd be dropped on load anyway
-                    if (!LeveInfo.LeveExists(leve.Id))
+                    if (!SheetInfo.LeveExists(leve.Id))
                     {
                         skipped++;
                         continue;
@@ -240,21 +237,21 @@ namespace ChilledLeves.Ui.DebugTabs
 
         #region Ordering
 
-        private static List<LeveInfo.SavedList> ListsIn(int folderId) => C.Leve_SavedPlaylist
+        private static List<SheetInfo.SavedList> ListsIn(int folderId) => C.Leve_SavedPlaylist
             .Where(l => l.FolderId == folderId)
             .OrderBy(l => l.SortOrder)
             .ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         // No folder, or the folder no longer exists
-        private static List<LeveInfo.SavedList> RootLists() => C.Leve_SavedPlaylist
+        private static List<SheetInfo.SavedList> RootLists() => C.Leve_SavedPlaylist
             .Where(l => l.FolderId == null || C.FindFolder(l.FolderId.Value) == null)
             .OrderBy(l => l.SortOrder)
             .ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
         // Same order as the panel: folders first, then root lists
-        private static IEnumerable<(string? FolderName, LeveInfo.SavedList List)> OrderedLists()
+        private static IEnumerable<(string? FolderName, SheetInfo.SavedList List)> OrderedLists()
         {
             foreach (var folder in C.GetSortedFolders())
             {

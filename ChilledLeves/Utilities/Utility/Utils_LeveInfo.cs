@@ -1,16 +1,14 @@
 ﻿using ChilledLeves.Config_Files;
 using ChilledLeves.Gui;
 using ChilledLeves.Resources;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Application.Network.WorkDefinitions;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using FFXIVClientStructs.Interop;
 using System.Collections.Generic;
-using System.Data;
 
 namespace ChilledLeves.Utilities;
 
@@ -94,16 +92,16 @@ public static partial class Utils
 
     public static bool PotentionalLeve(uint leveId, string tag)
     {
-        if (LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var sheetInfo))
+        if (SheetInfo.LeveInfo.TryGetValue(leveId, out var sheetInfo))
         {
             bool properLv = Player.GetLevel(sheetInfo.Job) >= sheetInfo.Level;
 
-            if (LeveInfo.LeveJobs_Material.Contains(sheetInfo.Job))
+            if (SheetInfo.LeveJobs_Material.Contains(sheetInfo.Job))
             {
-                var materialInfo = sheetInfo.MaterialInfo;
+                var materialInfo = sheetInfo.MaterialTurnin;
                 var neededAmount = Utils.Leve_RequiredAmount(materialInfo);
 
-                bool enoughItems = Utils.GetItemCount(materialInfo.Item_Id) >= neededAmount;
+                bool enoughItems = Utils.GetItemCount(materialInfo.ItemId) >= neededAmount;
 
                 if (!properLv || !enoughItems)
                 {
@@ -112,7 +110,7 @@ public static partial class Utils
 
                 return enoughItems && properLv;
             }
-            else if (LeveInfo.LeveJobs_Gathering.Contains(sheetInfo.Job))
+            else if (SheetInfo.LeveJobs_Gathering.Contains(sheetInfo.Job))
             {
                 if (!properLv)
                 {
@@ -131,7 +129,7 @@ public static partial class Utils
 
     public static bool EnoughAllowance(uint leveId)
     {
-        if (!LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var sheetInfo))
+        if (!SheetInfo.LeveInfo.TryGetValue(leveId, out var sheetInfo))
             return false;
 
         return Utils.Allowances >= sheetInfo.AllowanceCost;
@@ -185,7 +183,7 @@ public static partial class Utils
 
             if (changed)
             {
-                IceLogging.Info($"Updated Character Info for: {info.Name}", tag);
+                IceLogging.Info($"Updated Character Info for: your current character (this was originally a debug message, now it's nothing but a notice)", tag);
                 C.SaveDebounced();
             }
             else if (EzThrottler.Throttle($"Updating last seen {characterId}", 300000))
@@ -223,7 +221,7 @@ public static partial class Utils
     {
         bool unsupported = false;
 
-        if (LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var sheetInfo))
+        if (SheetInfo.LeveInfo.TryGetValue(leveId, out var sheetInfo))
         {
             if (sheetInfo.JobAssignmentType is Enums.AssignmentType.Miner or Enums.AssignmentType.Botanist)
             {

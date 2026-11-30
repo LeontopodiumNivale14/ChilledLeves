@@ -8,6 +8,9 @@ internal static class ExcelHelper
 {
     internal static ExcelSheet<TerritoryType> Sheet_TerritoryType;
     internal static ExcelSheet<Leve> Sheet_Leve;
+    internal static ExcelSheet<CraftLeve> Sheet_CraftLeve;
+    internal static ExcelSheet<GatheringLeve> Sheet_GatheringLeve;
+    internal static ExcelSheet<LeveAssignmentType> Sheet_LeveAssignmentType;
     internal static ExcelSheet<Recipe> Sheet_Recipe;
     internal static ExcelSheet<Omen> Sheet_Omen;
     internal static ExcelSheet<Map> Sheet_Map;
@@ -28,6 +31,10 @@ internal static class ExcelHelper
     {
         Sheet_TerritoryType = Svc.Data.GetExcelSheet<TerritoryType>();
         Sheet_Leve = Svc.Data.GetExcelSheet<Leve>();
+        Sheet_CraftLeve = Svc.Data.GetExcelSheet<CraftLeve>();
+        Sheet_GatheringLeve = Svc.Data.GetExcelSheet<GatheringLeve>();
+        Sheet_LeveAssignmentType = Svc.Data.GetExcelSheet<LeveAssignmentType>();
+
         Sheet_Recipe = Svc.Data.GetExcelSheet<Recipe>();
         Sheet_Omen = Svc.Data.GetExcelSheet<Omen>();
         Sheet_Map = Svc.Data.GetExcelSheet<Map>();

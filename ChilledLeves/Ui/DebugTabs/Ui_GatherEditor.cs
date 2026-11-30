@@ -3,7 +3,7 @@ using ChilledLeves.Gui;
 using ChilledLeves.Resources;
 using ChilledLeves.Scheduler.Handlers;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Interface.ImGuiFileDialog;
 using Dalamud.Interface.Utility.Raii;
@@ -11,7 +11,6 @@ using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Logging;
 using System.Collections.Generic;
-using System.Runtime.InteropServices.Marshalling;
 using System.Threading.Tasks;
 
 namespace ChilledLeves.Ui.DebugTabs
@@ -54,11 +53,11 @@ namespace ChilledLeves.Ui.DebugTabs
 
             if (ImGui.Button("Create All Routes"))
             {
-                foreach (var gatherRoute in LeveInfo.Leve_SheetInfo.Where(x => gatherClasses.Contains(x.Value.Job)))
+                foreach (var gatherRoute in SheetInfo.LeveInfo.Where(x => gatherClasses.Contains(x.Value.Job)))
                 {
                     if (!AllRoutes.ContainsKey(gatherRoute.Key))
                     {
-                        var territoryId = LeveInfo.Leve_SheetInfo[gatherRoute.Key].Gather_MapInfo.TerritoryId;
+                        var territoryId = SheetInfo.LeveInfo[gatherRoute.Key].GatherArea.TerritoryId;
                         var routeName = ExcelHelper.Sheet_TerritoryType.GetRow(territoryId).PlaceNameZone.Value.Name.ToString();
 
                         AllRoutes.Add(gatherRoute.Key, new()
@@ -98,12 +97,12 @@ namespace ChilledLeves.Ui.DebugTabs
                 var remainingSpace = ImGui.GetContentRegionAvail().X;
                 if (ImGui.BeginChild("Debug: Route Editor itself", new(remainingSpace, height), true))
                 {
-                    if (LeveInfo.Leve_SheetInfo.TryGetValue(LeveSelected, out var sheetInfo))
+                    if (SheetInfo.LeveInfo.TryGetValue(LeveSelected, out var sheetInfo))
                     {
                         var routeInfo = RouteLoader.GetRoute(LeveSelected);
 
-                        var mapInfo = sheetInfo.Gather_MapInfo;
-                        var leveName = sheetInfo.LeveName;
+                        var mapInfo = sheetInfo.GatherArea;
+                        var leveName = sheetInfo.Name;
 
                         #region Name + Buttons
 
@@ -153,7 +152,7 @@ namespace ChilledLeves.Ui.DebugTabs
                         ImGui_Ice.Icon(FontAwesomeIcon.QuestionCircle);
                         if (ImGui.IsItemHovered())
                         {
-                            var nodeIds = sheetInfo.Gather_NodeInfo.NodeIds.OrderBy(x => x);
+                            var nodeIds = sheetInfo.GatheringRequirement.NodeIds.OrderBy(x => x);
                             string gatherPointIds = string.Join(", ", nodeIds);
                             ImGui.SetTooltip($"[{nodeIds.Count()}] {gatherPointIds}");
                         }
@@ -236,7 +235,7 @@ namespace ChilledLeves.Ui.DebugTabs
                             if (AddNodesPassively)
                             {
                                 foreach (var node in Svc.Objects
-                                    .Where(x => sheetInfo.Gather_NodeInfo.NodeIds.Contains(x.BaseId))
+                                    .Where(x => sheetInfo.GatheringRequirement.NodeIds.Contains(x.BaseId))
                                     .Where(x => x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint))
                                 {
                                     if (!routeInfo.NodeInfo.Any(x => x.BaseId == node.BaseId))
@@ -253,7 +252,7 @@ namespace ChilledLeves.Ui.DebugTabs
                             }
 
                             ImGui.Text($"Count: {routeInfo.NodeInfo.Count()}");
-                            if (routeInfo.NodeInfo.Count() == sheetInfo.Gather_NodeInfo.NodeIds.Count())
+                            if (routeInfo.NodeInfo.Count() == sheetInfo.GatheringRequirement.NodeIds.Count())
                             {
                                 ImGui.SameLine();
                                 ImGuiEx.Icon(FontAwesomeIcon.Check);
@@ -372,7 +371,7 @@ namespace ChilledLeves.Ui.DebugTabs
                         {
                             ImGui_Ice.IconWithTooltip(FontAwesomeIcon.Feather, "Missing Aetheryte", false);
                         }
-                        if (LeveInfo.Leve_SheetInfo.TryGetValue(route.Key, out var sheetInfo) && sheetInfo.Gather_NodeInfo.NodeIds.Count() != route.Value.NodeInfo.Count())
+                        if (SheetInfo.LeveInfo.TryGetValue(route.Key, out var sheetInfo) && sheetInfo.GatheringRequirement.NodeIds.Count() != route.Value.NodeInfo.Count())
                         {
                             ImGui_Ice.IconWithTooltip(FontAwesomeIcon.Leaf, "Missing Node Information?", true);
                         }

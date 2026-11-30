@@ -1,6 +1,6 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
 using ECommons.GameHelpers;
@@ -19,9 +19,9 @@ namespace ChilledLeves.Scheduler.Tasks
         {
             string tag = "Task: Turnin Leve";
 
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
+            if (SheetInfo.LeveInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
             {
-                if (LeveInfo.Levemete_Info.TryGetValue(sheetInfo.Npc_Turnin, out var vendorInfo))
+                if (SheetInfo.Levemetes.TryGetValue(sheetInfo.TurninNpcId, out var vendorInfo))
                 {
                     P.taskManager.EnqueueMulti
                     (
@@ -31,7 +31,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 }
                 else
                 {
-                    IceLogging.Error($"Missing NPC info on the following leve: {Leve_Helper.LeveToGrab}. Gave Id: {sheetInfo.Npc_Turnin}", tag);
+                    IceLogging.Error($"Missing NPC info on the following leve: {Leve_Helper.LeveToGrab}. Gave Id: {sheetInfo.TurninNpcId}", tag);
                     Leve_Helper.State = LeveState.Idle;
                 }
             }
@@ -42,7 +42,7 @@ namespace ChilledLeves.Scheduler.Tasks
             }
         } 
 
-        private static bool TryTurnin(LeveInfo.Info_Vendor vendorInfo, LeveInfo.Info_LeveSheetData sheetInfo)
+        private static bool TryTurnin(SheetInfo.VendorEntry vendorInfo, SheetInfo.LeveEntry sheetInfo)
         {
             const string tag = "Turnin: Trying Turnin";
             var leveId = Leve_Helper.LeveToGrab;
@@ -57,7 +57,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     var job = sheetInfo.Job;
                     if (Utils.Leve_IsAccepted(Leve_Helper.LeveToGrab))
                     {
-                        if (LeveInfo.LeveJobs_Gathering.Contains(job))
+                        if (SheetInfo.LeveJobs_Gathering.Contains(job))
                         {
                             SelectTurnin(selectString);
                         }
@@ -81,14 +81,14 @@ namespace ChilledLeves.Scheduler.Tasks
                 }
                 else if (GenericHelpers.TryGetAddonMaster<SelectIconString>(out var selectIconString) && selectIconString.IsAddonReady)
                 {
-                    var match = selectIconString.Entries.Where(x => x.Text.Trim() == sheetInfo.LeveName.Trim()).ToArray();
+                    var match = selectIconString.Entries.Where(x => x.Text.Trim() == sheetInfo.Name.Trim()).ToArray();
                     if (match.Length == 0)
                     {
                         if (EzThrottler.Throttle("Error Log woops"))
                         {
                             IceLogging.Error("We seem to be missing the leve from this listing? (Atleast with multiple existing", tag);
                             IceLogging.Error("If you're running in a different language, please let me know", tag);
-                            IceLogging.Error($"LeveID it failed to find: {leveId}. Name: {sheetInfo.LeveName}", tag);
+                            IceLogging.Error($"LeveID it failed to find: {leveId}. Name: {sheetInfo.Name}", tag);
                         }
                         Leve_Helper.State = LeveState.Idle;
                         return true;
@@ -129,7 +129,7 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (Utils.Leve_IsAccepted(leveId))
             {
-                var npcId = sheetInfo.Npc_Turnin;
+                var npcId = sheetInfo.TurninNpcId;
 
                 if (Utils.TryGetObjectByDataId(npcId, out var gameObject))
                 {
@@ -175,7 +175,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 return System.Text.RegularExpressions.Regex.Replace(input, @"\d+", "").Trim();
             }
 
-            if (!LeveInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
+            if (!SheetInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
             {
                 return false;
             }

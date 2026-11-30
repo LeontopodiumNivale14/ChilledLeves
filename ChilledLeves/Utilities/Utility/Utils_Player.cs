@@ -1,4 +1,4 @@
-﻿using ChilledLeves.Utilities.LeveData;
+﻿using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Objects.Types;
 using ECommons.ExcelServices;
@@ -20,7 +20,7 @@ public static partial class Utils
             : InventoryManager.Instance()->GetInventoryItemCount(itemID) + InventoryManager.Instance()->GetInventoryItemCount(itemID + 500_000);
     }
 
-    public static int Leve_RequiredAmount(LeveInfo.Info_MaterialTurnin materialInfo)
+    public static int Leve_RequiredAmount(SheetInfo.MaterialTurnin materialInfo)
     {
         bool allowMultiTurnin = C.AllowMultiTurnin;
         var turninAmount = materialInfo.TurninAmount;

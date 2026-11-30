@@ -1,7 +1,6 @@
-﻿using ChilledLeves.Enums;
-using ChilledLeves.Resources;
+﻿using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
 using ECommons.GameHelpers;
@@ -11,7 +10,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using static ChilledLeves.Utilities.LeveData.LeveInfo;
 using static ECommons.UIHelpers.AddonMasterImplementations.AddonMaster;
 
 namespace ChilledLeves.Scheduler.Tasks
@@ -26,7 +24,7 @@ namespace ChilledLeves.Scheduler.Tasks
         /// Aethernet / Direct travel for the same city. Teleport task is done before this (keeps it clean..)
         /// </summary>
         /// <param name="vendorInfo"></param>
-        public static void QueueCityAethernet(LeveInfo.Info_Vendor vendorInfo)
+        public static void QueueCityAethernet(SheetInfo.VendorEntry vendorInfo)
         {
             P.navTask.EnqueueMulti
             (
@@ -41,7 +39,7 @@ namespace ChilledLeves.Scheduler.Tasks
         /// Used post city teleport, or in the case we're in a multi-city and need to get to the proper side...
         /// </summary>
         /// <param name="vendorInfo"></param>
-        public static void Queue_TeleportAethernet(LeveInfo.Info_Vendor vendorInfo)
+        public static void Queue_TeleportAethernet(SheetInfo.VendorEntry vendorInfo)
         {
             P.navTask.EnqueueMulti
                 (
@@ -51,7 +49,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 );
         }
 
-        public static bool Queue_WorldVendorTravel(LeveInfo.Info_Vendor vendorInfo)
+        public static bool Queue_WorldVendorTravel(SheetInfo.VendorEntry vendorInfo)
         {
             var position = vendorInfo.Npc_InteractZone;
             bool shouldFly = Player.DistanceTo(position) > C.Fly_MinDistance && Utils.CanFly() && C.OptionalFly;
@@ -236,7 +234,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
         #region Pathfinding Task(s)
 
-        public static bool TeleportCheck(Info_Vendor vendorInfo)
+        public static bool TeleportCheck(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Navmesh: Teleport";
 
@@ -319,7 +317,7 @@ namespace ChilledLeves.Scheduler.Tasks
         /// </summary>
         /// <param name="vendorInfo"></param>
         /// <returns></returns>
-        private static bool City_CalculateDirect(LeveInfo.Info_Vendor vendorInfo)
+        private static bool City_CalculateDirect(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Navmesh: Calculate Direct";
             var playerPosition = Player.Position;
@@ -362,7 +360,7 @@ namespace ChilledLeves.Scheduler.Tasks
         /// </summary>
         /// <param name="vendorInfo"></param>
         /// <returns></returns>
-        private static bool City_CalculateAethernet(LeveInfo.Info_Vendor vendorInfo)
+        private static bool City_CalculateAethernet(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Navmesh: Aethernet Calculation";
             Vector3 destination = vendorInfo.Npc_InteractZone;
@@ -615,7 +613,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return false; // Keep checking, more candidates (or the final pick) to go
         }
-        private static bool City_BestTravel(Info_Vendor vendorInfo)
+        private static bool City_BestTravel(SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Navmesh: City Best Travel";
 
@@ -688,7 +686,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return false;
         }
-        private static unsafe bool UseAethernet(uint aetherShard, Info_Vendor vendorInfo)
+        private static unsafe bool UseAethernet(uint aetherShard, SheetInfo.VendorEntry vendorInfo)
         {
             const string tag = "Navmesh: Using Aethernet";
 
@@ -771,7 +769,10 @@ namespace ChilledLeves.Scheduler.Tasks
                 bool goalValid = Utils.Aethernet.ContainsKey(aetherShard);
 
                 if (EzThrottler.Throttle("Error Aethernet", 1000))
-                    IceLogging.Error($"We... seem to be missing aethernet info. Destination [Vendor] = {destinationValid} | Goal Shard [MoveTo] = {goalValid}", tag);
+                {
+                    IceLogging.Error($"We... seem to be missing aethernet info. Destination [Vendor] = {destinationValid} [] | Goal Shard [MoveTo] = {goalValid}", tag);
+                    IceLogging.Error($"Destination Shard: {destinationShard} | Goal Shard {aetherShard}", tag);
+                }
             }
 
             return false;

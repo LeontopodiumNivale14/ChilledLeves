@@ -1,7 +1,4 @@
-﻿using ChilledLeves.Utilities.LeveData;
-using ChilledLeves.Utilities.LogInfo;
-using FFXIVClientStructs.FFXIV.Client.Game;
-using Lumina.Excel;
+﻿using ChilledLeves.Utilities.LeveSheets;
 using Lumina.Excel.Sheets;
 using System.Collections.Generic;
 using System.Text;
@@ -21,12 +18,12 @@ public static partial class Utils
             if (leveEntry.Value == 0)
                 continue;
 
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(LeveId, out var sheetInfo))
+            if (SheetInfo.LeveInfo.TryGetValue(LeveId, out var sheetInfo))
             {
                 var leveTurninCount = leveEntry.Value;
-                var neededAmount = Leve_RequiredAmount(sheetInfo.MaterialInfo) * leveTurninCount;
+                var neededAmount = Leve_RequiredAmount(sheetInfo.MaterialTurnin) * leveTurninCount;
 
-                var itemId = sheetInfo.MaterialInfo.Item_Id;
+                var itemId = sheetInfo.MaterialTurnin.ItemId;
                 exportItems += $"{itemId},null,{neededAmount};";
             }
         }
@@ -142,14 +139,14 @@ public static partial class Utils
             if (runs <= 0) // skip entries with zero (or negative) runs
                 continue;
 
-            if (!LeveInfo.Leve_SheetInfo.TryGetValue(leveId, out var sheetInfo))
+            if (!SheetInfo.LeveInfo.TryGetValue(leveId, out var sheetInfo))
                 continue;
 
-            var itemId = sheetInfo.MaterialInfo.Item_Id;
+            var itemId = sheetInfo.MaterialTurnin.ItemId;
             if (!recipes.TryGetValue(itemId, out var recipe))
                 continue;
 
-            var amountNeeded = runs * Leve_RequiredAmount(sheetInfo.MaterialInfo);
+            var amountNeeded = runs * Leve_RequiredAmount(sheetInfo.MaterialTurnin);
             AddCrafts(ArtisanFinalCrafts, itemId, recipe, amountNeeded, includeCrystals);
         }
     }

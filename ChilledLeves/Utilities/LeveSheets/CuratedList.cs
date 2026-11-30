@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
 
-namespace ChilledLeves.Utilities.LeveData;
+namespace ChilledLeves.Utilities.LeveSheets;
 
-public static partial class LeveInfo
+public static partial class SheetInfo
 {
     public enum ListSortMode
     {
@@ -48,10 +48,10 @@ public static partial class LeveInfo
 
     #region Leve Lookups
 
-    public static bool LeveExists(uint leveId) => Leve_SheetInfo.ContainsKey(leveId);
+    public static bool LeveExists(uint leveId) => LeveInfo.ContainsKey(leveId);
 
     public static string GetLeveName(uint leveId) =>
-        Leve_SheetInfo.TryGetValue(leveId, out var info) ? info.LeveName.ToString() : string.Empty;
+        LeveInfo.TryGetValue(leveId, out var info) ? info.Name.ToString() : string.Empty;
 
     #endregion
 
@@ -69,7 +69,7 @@ public static partial class LeveInfo
     {
         Curated_Levepacks.Clear();
 
-        var assembly = typeof(LeveInfo).Assembly;
+        var assembly = typeof(LeveEntry).Assembly;
         var resourceName = assembly.GetManifestResourceNames()
             .FirstOrDefault(n => n.EndsWith("CuratedLevepacks.json", StringComparison.OrdinalIgnoreCase));
 

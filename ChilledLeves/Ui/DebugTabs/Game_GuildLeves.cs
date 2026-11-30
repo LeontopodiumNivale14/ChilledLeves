@@ -1,14 +1,10 @@
-﻿using ChilledLeves.Scheduler;
-using ChilledLeves.Scheduler.Handlers;
-using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+﻿using ChilledLeves.Utilities;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
-using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Logging;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.UI;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using System.Collections.Generic;
 
 namespace ChilledLeves.Ui.DebugTabs
@@ -125,9 +121,9 @@ namespace ChilledLeves.Ui.DebugTabs
 
             foreach (var leve in leveList)
             {
-                if (LeveInfo.Leve_SheetInfo.TryGetValue(leve, out var sheetInfo))
+                if (SheetInfo.LeveInfo.TryGetValue(leve, out var sheetInfo))
                 {
-                    if (sheetInfo.Npc_Vendors.First() == currentNpcId)
+                    if (sheetInfo.VendorNpcIds.First() == currentNpcId)
                     {
                         IceLogging.Verbose($"Leve: {leve} | Not the same npc", tag);
                         continue;
@@ -168,7 +164,7 @@ namespace ChilledLeves.Ui.DebugTabs
                             return false;
                         }
 
-                        var goalLeve = LeveInfo.Leve_SheetInfo[multiLeve];
+                        var goalLeve = SheetInfo.LeveInfo[multiLeve];
                         var goalJob = goalLeve.Job;
 
                         if (EzThrottler.Throttle("Current Status of Multi Leve", 1000))
@@ -182,12 +178,12 @@ namespace ChilledLeves.Ui.DebugTabs
 
                         foreach (var leve in guildLeve.Levequests)
                         {
-                            var selectedLeve = LeveInfo.Leve_SheetInfo.Where(x => x.Value.LeveName == leve.Name).FirstOrNull();
+                            var selectedLeve = SheetInfo.LeveInfo.Where(x => x.Value.Name == leve.Name).FirstOrNull();
 
                             if (selectedLeve != null)
                             {
                                 var selectedJob = selectedLeve.Value.Value.Job;
-                                var goalName = goalLeve.LeveName;
+                                var goalName = goalLeve.Name;
 
                                 if (leve.Name == goalName)
                                 {

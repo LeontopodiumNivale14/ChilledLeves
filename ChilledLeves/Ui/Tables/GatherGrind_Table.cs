@@ -2,10 +2,9 @@
 using ChilledLeves.Gui;
 using ChilledLeves.Gui.ImGuiTable;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
-using ECommons.ExcelServices;
 using System.Collections.Generic;
 
 namespace ChilledLeves.Ui.Tables;
@@ -14,7 +13,7 @@ internal class GatherGrind_Table
 {
     public class VendorInfo
     {
-        public VendorInfo(uint npcId, LeveInfo.Info_Vendor info)
+        public VendorInfo(uint npcId, SheetInfo.VendorEntry info)
         {
             NpcId = npcId;
             Name = info.Name;
@@ -22,14 +21,14 @@ internal class GatherGrind_Table
             TerritoryName = ExcelHelper.Sheet_TerritoryType.GetRow(info.TerritoryId).PlaceName.Value.Name.ToString();
 
             LevesByAssignment = info.Leves
-                .GroupBy(x => LeveInfo.Leve_SheetInfo[x].JobAssignmentType)
+                .GroupBy(x => SheetInfo.LeveInfo[x].JobAssignmentType)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
             LevelRanges = LevesByAssignment.ToDictionary(
                 kvp => kvp.Key,
                 kvp =>
                 {
-                    var levels = kvp.Value.Select(x => LeveInfo.Leve_SheetInfo[x].Level).ToList();
+                    var levels = kvp.Value.Select(x => SheetInfo.LeveInfo[x].Level).ToList();
                     return (Min: levels.Min(), Max: levels.Max());
                 });
         }
@@ -52,7 +51,7 @@ internal class GatherGrind_Table
                 return [];
 
             return leves
-                .Select(x => LeveInfo.Leve_SheetInfo[x].Level)
+                .Select(x => SheetInfo.LeveInfo[x].Level)
                 .Distinct()
                 .OrderBy(x => x);
         }
@@ -119,9 +118,9 @@ internal class GatherGrind_Table
         public override void LoadRows()
         {
             var rows = new List<VendorInfo>();
-            foreach (var npc in LeveInfo.GatherGrind_Npcs)
+            foreach (var npc in SheetInfo.GatherGrind_Levemetes)
             {
-                if (!LeveInfo.Levemete_Info.TryGetValue(npc, out var info))
+                if (!SheetInfo.Levemetes.TryGetValue(npc, out var info))
                     continue;
 
                 rows.Add(new VendorInfo(npc, info));

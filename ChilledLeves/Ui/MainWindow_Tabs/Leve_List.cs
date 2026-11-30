@@ -1,10 +1,8 @@
 ﻿using ChilledLeves.Gui;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs
 {
@@ -63,9 +61,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     if (!child.Success)
                         return;
 
-                    LeveSelectionWindow(_curatedPanel, LeveInfo.Curated_Levepacks);
+                    LeveSelectionWindow(_curatedPanel, SheetInfo.Curated_Levepacks);
                     ImGui.SameLine();
-                    LevePlaylistDetails(_curatedPanel, LeveInfo.Curated_Levepacks);
+                    LevePlaylistDetails(_curatedPanel, SheetInfo.Curated_Levepacks);
                 }
             }
         }
@@ -111,13 +109,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         // Reordering only makes sense on the user panel, in Manual mode, and not while search flattens everything
         private static bool CanReorder(ListPanelState panel) =>
-            !panel.ReadOnly && C.SortMode == LeveInfo.ListSortMode.Manual && !HasSearch(panel);
+            !panel.ReadOnly && C.SortMode == SheetInfo.ListSortMode.Manual && !HasSearch(panel);
 
         #endregion
 
         #region Main Draw
 
-        private static void LeveSelectionWindow(ListPanelState panel, List<LeveInfo.SavedList> leveList)
+        private static void LeveSelectionWindow(ListPanelState panel, List<SheetInfo.SavedList> leveList)
         {
             var scale = ImGuiHelpers.GlobalScale;
             var style = ImGui.GetStyle();
@@ -172,7 +170,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             }
         }
 
-        private static void DrawListContents(ListPanelState panel, List<LeveInfo.SavedList> leveList)
+        private static void DrawListContents(ListPanelState panel, List<SheetInfo.SavedList> leveList)
         {
             // Read-only or searching: flat, sorted results, folders ignored
             if (panel.ReadOnly || HasSearch(panel))
@@ -228,7 +226,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (!combo.Success)
                 return;
 
-            foreach (var mode in Enum.GetValues<LeveInfo.ListSortMode>())
+            foreach (var mode in Enum.GetValues<SheetInfo.ListSortMode>())
             {
                 if (!ImGui.Selectable(SortModeLabel(mode), C.SortMode == mode))
                     continue;
@@ -238,7 +236,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             }
         }
 
-        private static void DrawFolder(ListPanelState panel, LeveInfo.SavedFolder folder, List<LeveInfo.SavedList> leveList)
+        private static void DrawFolder(ListPanelState panel, SheetInfo.SavedFolder folder, List<SheetInfo.SavedList> leveList)
         {
             using var id = ImRaii.PushId($"folder_{folder.Id}");
 
@@ -256,7 +254,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 DrawListEntry(panel, list);
         }
 
-        private static void DrawListEntry(ListPanelState panel, LeveInfo.SavedList list)
+        private static void DrawListEntry(ListPanelState panel, SheetInfo.SavedList list)
         {
             using var id = ImRaii.PushId($"list_{panel.Id}_{list.Id}");
 
@@ -330,7 +328,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         #region Menus And Popups
 
-        private static void DrawFolderContextMenu(ListPanelState panel, LeveInfo.SavedFolder folder)
+        private static void DrawFolderContextMenu(ListPanelState panel, SheetInfo.SavedFolder folder)
         {
             if (!ImGui.BeginPopupContextItem($"##folder_ctx_{folder.Id}"))
                 return;
@@ -413,7 +411,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         #region Drag And Drop
 
-        private static void ListDragSource(ListPanelState panel, LeveInfo.SavedList list)
+        private static void ListDragSource(ListPanelState panel, SheetInfo.SavedList list)
         {
             if (!CanReorder(panel))
                 return;
@@ -427,7 +425,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             ImGui.EndDragDropSource();
         }
 
-        private static void ListDropTarget(ListPanelState panel, LeveInfo.SavedList target)
+        private static void ListDropTarget(ListPanelState panel, SheetInfo.SavedList target)
         {
             if (!CanReorder(panel))
                 return;
@@ -454,7 +452,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             ImGui.EndDragDropTarget();
         }
 
-        private static void FolderDragSource(ListPanelState panel, LeveInfo.SavedFolder folder)
+        private static void FolderDragSource(ListPanelState panel, SheetInfo.SavedFolder folder)
         {
             if (!CanReorder(panel))
                 return;
@@ -469,7 +467,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
         }
 
         // Folders accept lists (move inside, default highlight) and other folders (reorder, line)
-        private static void FolderDropTarget(ListPanelState panel, LeveInfo.SavedFolder target)
+        private static void FolderDropTarget(ListPanelState panel, SheetInfo.SavedFolder target)
         {
             if (!CanReorder(panel))
                 return;
@@ -553,38 +551,38 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         #region Sorting And Search
 
-        private static IOrderedEnumerable<LeveInfo.SavedList> SortLists(ListPanelState panel, IEnumerable<LeveInfo.SavedList> lists)
+        private static IOrderedEnumerable<SheetInfo.SavedList> SortLists(ListPanelState panel, IEnumerable<SheetInfo.SavedList> lists)
         {
             // The curated panel ignores the user's sort mode, it's always by name
-            var mode = panel.ReadOnly ? LeveInfo.ListSortMode.Name : C.SortMode;
+            var mode = panel.ReadOnly ? SheetInfo.ListSortMode.Name : C.SortMode;
 
             return mode switch
             {
-                LeveInfo.ListSortMode.RecentlyModified => lists
+                SheetInfo.ListSortMode.RecentlyModified => lists
                     .OrderByDescending(l => l.LastModified)
                     .ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase),
-                LeveInfo.ListSortMode.Manual => lists
+                SheetInfo.ListSortMode.Manual => lists
                     .OrderBy(l => l.SortOrder)
                     .ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase),
                 _ => lists.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase),
             };
         }
 
-        private static IEnumerable<LeveInfo.SavedFolder> SortFolders()
+        private static IEnumerable<SheetInfo.SavedFolder> SortFolders()
         {
-            return C.SortMode == LeveInfo.ListSortMode.Manual
+            return C.SortMode == SheetInfo.ListSortMode.Manual
                 ? C.GetSortedFolders()
                 : C.Leve_SavedFolders.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        private static string SortModeLabel(LeveInfo.ListSortMode mode) => mode switch
+        private static string SortModeLabel(SheetInfo.ListSortMode mode) => mode switch
         {
-            LeveInfo.ListSortMode.RecentlyModified => "Recently modified",
-            LeveInfo.ListSortMode.Manual => "Manual",
+            SheetInfo.ListSortMode.RecentlyModified => "Recently modified",
+            SheetInfo.ListSortMode.Manual => "Manual",
             _ => "Name",
         };
 
-        private static bool ListMatchesSearch(ListPanelState panel, LeveInfo.SavedList list)
+        private static bool ListMatchesSearch(ListPanelState panel, SheetInfo.SavedList list)
         {
             if (!HasSearch(panel))
                 return true;
@@ -595,7 +593,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if ((list.Description ?? "").Contains(panel.Search, StringComparison.OrdinalIgnoreCase))
                 return true;
 
-            return list.Playlist.Any(i => LeveInfo.GetLeveName(i.Id).Contains(panel.Search, StringComparison.OrdinalIgnoreCase));
+            return list.Playlist.Any(i => SheetInfo.GetLeveName(i.Id).Contains(panel.Search, StringComparison.OrdinalIgnoreCase));
         }
 
         #endregion
@@ -645,13 +643,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             ShowResult(true, "Copied all folders and lists to the clipboard.");
         }
 
-        private static void ExportList(LeveInfo.SavedList list)
+        private static void ExportList(SheetInfo.SavedList list)
         {
-            ImGui.SetClipboardText(C.Export(Array.Empty<LeveInfo.SavedFolder>(), new[] { list }));
+            ImGui.SetClipboardText(C.Export(Array.Empty<SheetInfo.SavedFolder>(), new[] { list }));
             ShowResult(true, $"Copied \"{list.Name}\" to the clipboard.");
         }
 
-        private static void ExportFolder(LeveInfo.SavedFolder folder)
+        private static void ExportFolder(SheetInfo.SavedFolder folder)
         {
             var lists = C.Leve_SavedPlaylist.Where(l => l.FolderId == folder.Id).ToList();
 
@@ -691,7 +689,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
         // Which list the edit buffers belong to, so switching lists mid-edit can't write into the wrong one
         private static int _editListId = -1;
 
-        private static void LevePlaylistDetails(ListPanelState panel, List<LeveInfo.SavedList> list)
+        private static void LevePlaylistDetails(ListPanelState panel, List<SheetInfo.SavedList> list)
         {
             var allowEdit = !panel.ReadOnly;
 
@@ -809,7 +807,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             }
         }
 
-        private static void PlaylistTable(List<LeveInfo.Info_List> leveList)
+        private static void PlaylistTable(List<SheetInfo.Info_List> leveList)
         {
             using (var table = ImRaii.Table("Leve Saved Playlist: Table", 5, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.Borders | ImGuiTableFlags.ScrollY))
             {
@@ -827,7 +825,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                 foreach (var leve in leveList)
                 {
-                    if (!LeveInfo.Leve_SheetInfo.TryGetValue(leve.Id, out var sheetInfo))
+                    if (!SheetInfo.LeveInfo.TryGetValue(leve.Id, out var sheetInfo))
                         continue;
 
                     ImGui.TableNextRow();
@@ -835,13 +833,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     ImGui.Text($"{leve.Id}");
 
                     ImGui.TableNextColumn();
-                    GameIcons.DrawInline(LeveInfo.Assignment_IconDict[sheetInfo.JobAssignmentType].IconId, false);
+                    GameIcons.DrawInline(SheetInfo.AssignmentIcons[sheetInfo.JobAssignmentType].IconId, false);
 
                     ImGui.TableNextColumn();
                     ImGui.Text($"{sheetInfo.Level}");
 
                     ImGui.TableNextColumn();
-                    ImGui.Text($"{sheetInfo.LeveName}");
+                    ImGui.Text($"{sheetInfo.Name}");
 
                     ImGui.TableNextColumn();
                     ImGui.Text($"{leve.Amount}");
@@ -849,7 +847,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             }
         }
 
-        private static void OverwriteList(List<LeveInfo.Info_List> leveList)
+        private static void OverwriteList(List<SheetInfo.Info_List> leveList)
         {
             C.LeveOrder.Clear();
             foreach (var leve in leveList)
@@ -860,7 +858,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             C.Save();
         }
 
-        private static void AddToCurrent(List<LeveInfo.Info_List> leveList)
+        private static void AddToCurrent(List<SheetInfo.Info_List> leveList)
         {
             foreach (var leve in leveList)
             {

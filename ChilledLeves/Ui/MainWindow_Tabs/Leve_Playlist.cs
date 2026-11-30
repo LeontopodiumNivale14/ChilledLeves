@@ -2,14 +2,12 @@
 using ChilledLeves.Gui;
 using ChilledLeves.Scheduler;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ExcelServices;
-using SharpDX.Direct2D1.Effects;
 using System.Collections.Generic;
-using static ChilledLeves.Utilities.LeveData.LeveInfo;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs
 {
@@ -135,8 +133,8 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             for (var i = 0; i < C.LeveOrder.Count; i++)
                             {
                                 var leve = C.LeveOrder[i];
-                                var sheetInfo = LeveInfo.Leve_SheetInfo[leve];
-                                ImGui.PushID($"{leve}_{sheetInfo.LeveName}");
+                                var sheetInfo = SheetInfo.LeveInfo[leve];
+                                ImGui.PushID($"{leve}_{sheetInfo.Name}");
 
                                 ImGui.TableNextRow();
                                 _leveDragDrop.NextRow();
@@ -150,12 +148,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 ImGui.Text($"{leve}");
 
                                 ImGui.TableNextColumn();
-                                GameIcons.DrawInlineOrIcon(LeveInfo.Assignment_IconDict[sheetInfo.JobAssignmentType].IconId, FontAwesomeIcon.Book);
+                                GameIcons.DrawInlineOrIcon(SheetInfo.AssignmentIcons[sheetInfo.JobAssignmentType].IconId, FontAwesomeIcon.Book);
 
                                 ImGui.TableNextColumn();
                                 ImGui.AlignTextToFramePadding();
                                 Utils.ShowWarning(leve);
-                                ImGui.Text($"{sheetInfo.LeveName}");
+                                ImGui.Text($"{sheetInfo.Name}");
 
                                 ImGui.TableNextColumn();
                                 var runAmount = C.LeveList[leve];
@@ -172,19 +170,28 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 var currentAmount = 0;
                                 var neededAmount = 0;
 
-                                if (LeveInfo.LeveJobs_Material.Contains(sheetInfo.Job))
+                                if (SheetInfo.LeveJobs_Material.Contains(sheetInfo.Job))
                                 {
-                                    var materialInfo = sheetInfo.MaterialInfo;
-                                    var itemId = materialInfo.Item_Id;
+                                    var materialInfo = sheetInfo.MaterialTurnin;
+                                    var itemId = materialInfo.ItemId;
 
                                     currentAmount = Utils.GetItemCount(itemId);
                                     neededAmount = Utils.Leve_RequiredAmount(materialInfo) * runAmount;
 
                                     ImGui.TableNextColumn();
-                                    ImGui_Ice.ImageButtonWithText(materialInfo.IconId, $"{neededAmount}", "NeedAmount");
+                                    if (ImGui_Ice.ImageButtonWithText(materialInfo.IconId, $"{neededAmount}", "NeedAmount"))
+                                    {
+                                        ImGui.SetClipboardText($"{materialInfo.ItemName}");
+                                        Svc.NotificationManager.AddNotification(new() 
+                                        { 
+                                            Content = $"Copied \"{materialInfo.ItemName}\" to clipboard",
+                                            Title = "Chilled Leves",
+                                            Type = Dalamud.Interface.ImGuiNotification.NotificationType.Success
+                                        });
+                                    }
                                     if (ImGui.IsItemHovered())
                                     {
-                                        ImGui.SetTooltip($"{materialInfo.Item_Name}");
+                                        ImGui.SetTooltip($"{materialInfo.ItemName}");
                                     }
 
                                     ImGui.TableNextColumn();
@@ -232,7 +239,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
         private static string _leveNameSearch = "";
         private static string _leveNameSearchLast = null;
-        private static List<KeyValuePair<uint, Info_LeveSheetData>> _leveSearchFiltered = new();
+        private static List<KeyValuePair<uint, SheetInfo.LeveEntry>> _leveSearchFiltered = new();
         private static int _leveSearchPage = 0;
         private const int LeveSearchPageSize = 20;
 
@@ -265,7 +272,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             List<Job> PriorityGrindJobs = new() { Job.MIN, Job.BTN, Job.FSH };
             List<AssignmentType> BattleTypes = new() { AssignmentType.Battlecraft, AssignmentType.ImmortalFlames, AssignmentType.Maelstorm, AssignmentType.TwinAdder };
 
-            var leveList = Leve_SheetInfo
+            var leveList = SheetInfo.LeveInfo
                 .Where(x => !BattleTypes.Contains(x.Value.JobAssignmentType))
                 .Where(x => !(PriorityGrindJobs.Contains(x.Value.Job) && x.Value.Level < 60))
                 .ToList();
@@ -279,8 +286,8 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
             _leveSearchFiltered = leveList
                 .Where(kv =>
-                    kv.Value.LeveName.Contains(_leveNameSearch, StringComparison.OrdinalIgnoreCase) ||
-                    kv.Value.MaterialInfo?.Item_Name?.Contains(_leveNameSearch, StringComparison.OrdinalIgnoreCase) == true)
+                    kv.Value.Name.Contains(_leveNameSearch, StringComparison.OrdinalIgnoreCase) ||
+                    kv.Value.MaterialTurnin?.ItemName?.Contains(_leveNameSearch, StringComparison.OrdinalIgnoreCase) == true)
                 .ToList();
         }
 
@@ -335,7 +342,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 }
 
                 ImGui.TableNextColumn();
-                GameIcons.DrawInline(LeveInfo.Assignment_IconDict[sheetInfo.JobAssignmentType].IconId);
+                GameIcons.DrawInline(SheetInfo.AssignmentIcons[sheetInfo.JobAssignmentType].IconId);
 
                 ImGui.TableNextColumn();
                 ImGui.AlignTextToFramePadding();
@@ -344,13 +351,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 ImGui.TableNextColumn();
                 ImGui.AlignTextToFramePadding();
                 Utils.ShowWarning(leveId);
-                ImGui.TextUnformatted(sheetInfo.LeveName);
+                ImGui.TextUnformatted(sheetInfo.Name);
 
                 ImGui.TableNextColumn();
-                if (LeveInfo.LeveJobs_Material.Contains(sheetInfo.Job))
+                if (SheetInfo.LeveJobs_Material.Contains(sheetInfo.Job))
                 {
-                    var neededAmount = Utils.Leve_RequiredAmount(sheetInfo.MaterialInfo);
-                    ImGui_Ice.ImageButtonWithText(sheetInfo.MaterialInfo.IconId, neededAmount.ToString(), neededAmount.ToString());
+                    var neededAmount = Utils.Leve_RequiredAmount(sheetInfo.MaterialTurnin);
+                    ImGui_Ice.ImageButtonWithText(sheetInfo.MaterialTurnin.IconId, neededAmount.ToString(), neededAmount.ToString());
                 }
                 else
                 {

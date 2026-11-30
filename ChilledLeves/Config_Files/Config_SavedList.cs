@@ -1,4 +1,4 @@
-﻿using ChilledLeves.Utilities.LeveData;
+﻿using ChilledLeves.Utilities.LeveSheets;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -11,19 +11,19 @@ public partial class Config
 {
     #region Saved Data
 
-    public List<LeveInfo.SavedList> Leve_SavedPlaylist { get; set; } = new();
-    public List<LeveInfo.SavedFolder> Leve_SavedFolders { get; set; } = new();
-    public LeveInfo.ListSortMode SortMode { get; set; } = LeveInfo.ListSortMode.Manual;
+    public List<SheetInfo.SavedList> Leve_SavedPlaylist { get; set; } = new();
+    public List<SheetInfo.SavedFolder> Leve_SavedFolders { get; set; } = new();
+    public SheetInfo.ListSortMode SortMode { get; set; } = SheetInfo.ListSortMode.Manual;
 
     #endregion
 
     #region Lists
 
-    public LeveInfo.SavedList? FindPlaylist(int id) => Leve_SavedPlaylist.Find(c => c.Id == id);
+    public SheetInfo.SavedList? FindPlaylist(int id) => Leve_SavedPlaylist.Find(c => c.Id == id);
 
     public void SaveNewPlaylist(string Name, string description)
     {
-        List<LeveInfo.Info_List> playlist = new();
+        List<SheetInfo.Info_List> playlist = new();
         foreach (var leve in LeveOrder)
             playlist.Add(new() { Id = leve, Amount = LeveList[leve] });
 
@@ -39,7 +39,7 @@ public partial class Config
         C.Save();
     }
 
-    public void RenameList(LeveInfo.SavedList list, string name)
+    public void RenameList(SheetInfo.SavedList list, string name)
     {
         list.Name = name;
         list.Touch();
@@ -49,9 +49,9 @@ public partial class Config
 
     #region Folders
 
-    public LeveInfo.SavedFolder? FindFolder(int id) => Leve_SavedFolders.Find(f => f.Id == id);
+    public SheetInfo.SavedFolder? FindFolder(int id) => Leve_SavedFolders.Find(f => f.Id == id);
 
-    public List<LeveInfo.SavedFolder> GetSortedFolders() => Leve_SavedFolders
+    public List<SheetInfo.SavedFolder> GetSortedFolders() => Leve_SavedFolders
         .OrderBy(f => f.SortOrder)
         .ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
         .ToList();
@@ -80,7 +80,7 @@ public partial class Config
     #region Ordering
 
     // Lists dropped into a folder go to the bottom of it
-    public void MoveListToFolder(LeveInfo.SavedList list, int? folderId)
+    public void MoveListToFolder(SheetInfo.SavedList list, int? folderId)
     {
         if (list.FolderId == folderId)
             return;
@@ -90,7 +90,7 @@ public partial class Config
     }
 
     // direction: -1 = up, +1 = down
-    public void MoveList(LeveInfo.SavedList list, int direction)
+    public void MoveList(SheetInfo.SavedList list, int direction)
     {
         var siblings = Leve_SavedPlaylist
             .Where(l => l.FolderId == list.FolderId)
@@ -101,14 +101,14 @@ public partial class Config
         MoveWithin(siblings, list, direction, (l, order) => l.SortOrder = order);
     }
 
-    public void MoveFolder(LeveInfo.SavedFolder folder, int direction)
+    public void MoveFolder(SheetInfo.SavedFolder folder, int direction)
     {
         var ordered = GetSortedFolders();
         MoveWithin(ordered, folder, direction, (f, order) => f.SortOrder = order);
     }
 
     // Puts `dragged` right before/after `target`, in target's folder
-    public void MoveListNextTo(LeveInfo.SavedList dragged, LeveInfo.SavedList target, bool after)
+    public void MoveListNextTo(SheetInfo.SavedList dragged, SheetInfo.SavedList target, bool after)
     {
         if (dragged.Id == target.Id)
             return;
@@ -137,7 +137,7 @@ public partial class Config
             siblings[i].SortOrder = i;
     }
 
-    public void MoveFolderNextTo(LeveInfo.SavedFolder dragged, LeveInfo.SavedFolder target, bool after)
+    public void MoveFolderNextTo(SheetInfo.SavedFolder dragged, SheetInfo.SavedFolder target, bool after)
     {
         if (dragged.Id == target.Id)
             return;
@@ -216,8 +216,8 @@ public partial class Config
     public class ShareData
     {
         public int Version { get; set; } = 1;
-        public List<LeveInfo.SavedFolder> Folders { get; set; } = new();
-        public List<LeveInfo.SavedList> Lists { get; set; } = new();
+        public List<SheetInfo.SavedFolder> Folders { get; set; } = new();
+        public List<SheetInfo.SavedList> Lists { get; set; } = new();
     }
 
     public record ImportResult(bool Success, string Message);
@@ -225,7 +225,7 @@ public partial class Config
     public string ExportAll() => Export(Leve_SavedFolders, Leve_SavedPlaylist);
 
     // Takes subsets too, so a single list or folder can be exported
-    public string Export(IEnumerable<LeveInfo.SavedFolder> folders, IEnumerable<LeveInfo.SavedList> lists)
+    public string Export(IEnumerable<SheetInfo.SavedFolder> folders, IEnumerable<SheetInfo.SavedList> lists)
     {
         var data = new ShareData { Folders = folders.ToList(), Lists = lists.ToList() };
         var json = JsonSerializer.SerializeToUtf8Bytes(data, ShareOptions);
@@ -263,7 +263,7 @@ public partial class Config
 
         foreach (var source in data.Folders.OrderBy(f => f.SortOrder))
         {
-            var folder = new LeveInfo.SavedFolder
+            var folder = new SheetInfo.SavedFolder
             {
                 Id = NextFolderId(),
                 Name = string.IsNullOrWhiteSpace(source.Name) ? "Imported Folder" : source.Name,
@@ -289,11 +289,11 @@ public partial class Config
             if (source.FolderId is { } oldFolderId && folderMap.TryGetValue(oldFolderId, out var newFolderId))
                 folderId = newFolderId;
 
-            var leves = new List<LeveInfo.Info_List>();
+            var leves = new List<SheetInfo.Info_List>();
             foreach (var leve in source.Playlist ?? new())
             {
                 // Drops leves that don't exist here (bad data, or removed in a patch)
-                if (leve == null || !LeveInfo.LeveExists(leve.Id))
+                if (leve == null || !SheetInfo.LeveExists(leve.Id))
                 {
                     skipped++;
                     continue;

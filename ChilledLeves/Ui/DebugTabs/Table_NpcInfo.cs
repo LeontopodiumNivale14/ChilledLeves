@@ -1,6 +1,6 @@
 ﻿using ChilledLeves.Scheduler.Tasks;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility.Raii;
 
 namespace ChilledLeves.Ui.DebugTabs
@@ -50,7 +50,7 @@ namespace ChilledLeves.Ui.DebugTabs
                     ImGui.TableSetupColumn("Name");
                     ImGui.TableSetupColumn("Location");
 
-                    foreach (var entry in LeveInfo.Levemete_Info.OrderBy(x => x.Value.TerritoryId))
+                    foreach (var entry in SheetInfo.Levemetes.OrderBy(x => x.Value.TerritoryId))
                     {
                         if (!Utils.ContainsIgnoreSpacesAndCase(entry.Value.Name, _nameSearch))
                             continue;

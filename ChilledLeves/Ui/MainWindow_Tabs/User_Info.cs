@@ -2,6 +2,7 @@
 using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.NameUtility;
 using Dalamud.Interface.Utility.Raii;
+using ECommons.GameHelpers;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs
 {
@@ -60,7 +61,11 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                 CharacterDrop.Begin();
 
-                using (var table = ImRaii.Table("Character Info", 8, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit))
+                var currentCid = Player.CID;
+                var arInstalled = P.autoRetainer.Installed;
+                var arBusy = arInstalled && P.autoRetainer.IsBusy();
+
+                using (var table = ImRaii.Table("Character Info", 9, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit))
                 {
                     if (!table.Success)
                         return;
@@ -72,6 +77,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     ImGui.TableSetupColumn("##Bar");
                     ImGui.TableSetupColumn("Last Updated");
                     ImGui.TableSetupColumn("Show Alert");
+                    ImGui.TableSetupColumn("Login");
                     ImGui.TableSetupColumn("Hide");
 
 
@@ -105,8 +111,6 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 var displayName = NameAnonymizer.GetFakeName($"{value.World}_{value.Name}");
                                 ImGui.Text(displayName);
 
-                                // Small inline reroll button in case a generated name looks awkward
-                                // or too close to the real one.
                                 ImGui.SameLine();
                                 if (ImGuiEx.IconButton(FontAwesomeIcon.Dice))
                                 {
@@ -163,6 +167,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             }
 
                             ImGui.TableNextColumn();
+                            DrawLoginButton(id, value.Name, value.World, currentCid, arInstalled, arBusy);
+
+                            ImGui.TableNextColumn();
                             bool shiftHeld = ImGui.IsKeyDown(ImGuiKey.LeftShift) || ImGui.IsKeyDown(ImGuiKey.RightShift);
                             bool cntrlHeld = ImGui.IsKeyDown(ImGuiKey.LeftCtrl) || ImGui.IsKeyDown(ImGuiKey.RightCtrl);
 
@@ -190,6 +197,34 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                 CharacterDrop.End();
             }
+        }
+
+        private static void DrawLoginButton(ulong id, string name, string world, ulong currentCid, bool arInstalled, bool arBusy)
+        {
+            var isCurrent = id == currentCid;
+            var disabled = isCurrent || !arInstalled || arBusy;
+
+            using (ImRaii.Disabled(disabled))
+            {
+                if (ImGuiEx.IconButton(FontAwesomeIcon.SignInAlt))
+                    P.autoRetainer.TryRelog(name, world);
+            }
+
+            if (!ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+                return;
+
+            ImGui.BeginTooltip();
+            if (isCurrent)
+                ImGui.Text("You're already logged into this character.");
+            else if (!arInstalled)
+                ImGui.Text("AutoRetainer isn't installed, so logging in from here isn't available.");
+            else if (arBusy)
+                ImGui.Text("AutoRetainer is busy or multi mode is running.\n" +
+                    "Pause it before switching characters from here.");
+            else
+                ImGui.Text("Log into this character using AutoRetainer.\n" +
+                    "The character needs to be configured in AutoRetainer.");
+            ImGui.EndTooltip();
         }
 
         private static string ToRelativeTimeString(DateTime timestampUtc)

@@ -3,7 +3,7 @@ using ChilledLeves.Enums;
 using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.GatheringHelper;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
 using ECommons.GameHelpers;
@@ -88,7 +88,7 @@ namespace ChilledLeves.Scheduler.Tasks
             */
 
             var leve = Leve_Helper.LeveToGrab;
-            var leveInfo = LeveInfo.Leve_SheetInfo[leve];
+            var leveInfo = SheetInfo.LeveInfo[leve];
             var routeInfo = RouteLoader.GetRoute(leve);
 
             P.taskManager.Enqueue(() => CheckRules(leveInfo, routeInfo), "Checking rules for node filtering");
@@ -173,7 +173,7 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journalDetail) && journalDetail.IsAddonReady)
             {
-                var job = LeveInfo.Leve_SheetInfo[leve].Job;
+                var job = SheetInfo.LeveInfo[leve].Job;
                 if (Player.Job != job)
                 {
                     if (EzThrottler.Throttle("Swap jobs", 2000))
@@ -209,7 +209,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
         public static List<uint> CheckedNodes = new();
 
-        private static bool CheckRules(LeveInfo.Info_LeveSheetData leveInfo, GatheringRoute routeInfo)
+        private static bool CheckRules(SheetInfo.LeveEntry leveInfo, GatheringRoute routeInfo)
         {
             string tag = "Gathering: Checking Rules";
 
@@ -233,7 +233,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return true;
         }
-        private static bool FindNode(LeveInfo.Info_LeveSheetData leveInfo, GatheringRoute routeInfo)
+        private static bool FindNode(SheetInfo.LeveEntry leveInfo, GatheringRoute routeInfo)
         {
             string tag = "Gathering: Finding Node";
 
@@ -269,7 +269,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     IceLogging.Verbose("We are not close to node, so going to do a check to see where the next valid one is", tag);
                     var validNode = Svc.Objects
                         .Where(x => !CheckedNodes.Contains(x.BaseId))
-                        .Where(x => leveInfo.Gather_NodeInfo.NodeIds.Contains(x.BaseId))
+                        .Where(x => leveInfo.GatheringRequirement.NodeIds.Contains(x.BaseId))
                         .Where(x => x.IsTargetable)
                         .OrderBy(x => Player.DistanceTo(x.Position))
                         .FirstOrDefault();
@@ -329,12 +329,12 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return false;
         }
-        private static void UpdateNodeList(LeveInfo.Info_LeveSheetData leveInfo, GatheringRoute routeInfo)
+        private static void UpdateNodeList(SheetInfo.LeveEntry leveInfo, GatheringRoute routeInfo)
         {
             if (leveInfo.GatheringRule is GatheringRule.Procurance)
                 return;
 
-            foreach (var node in Svc.Objects.Where(x => leveInfo.Gather_NodeInfo.NodeIds.Contains(x.BaseId)))
+            foreach (var node in Svc.Objects.Where(x => leveInfo.GatheringRequirement.NodeIds.Contains(x.BaseId)))
             {
                 if (CheckedNodes.Contains(node.BaseId))
                     continue;
@@ -506,7 +506,7 @@ namespace ChilledLeves.Scheduler.Tasks
         {
             string tag = "Gather: Check Buffs";
 
-            var rule = LeveInfo.Leve_SheetInfo[Leve_Helper.LeveToGrab].GatheringRule;
+            var rule = SheetInfo.LeveInfo[Leve_Helper.LeveToGrab].GatheringRule;
             var profileId = C.RuleProfiles[rule];
             var playerLevel = Player.Level;
             var job = Player.Job;

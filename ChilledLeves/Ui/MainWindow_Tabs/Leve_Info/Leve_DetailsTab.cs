@@ -2,13 +2,11 @@
 using ChilledLeves.Gui;
 using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ExcelServices;
-using SharpDX.Direct3D11;
 using System.Collections.Generic;
-using static ChilledLeves.Utilities.LeveData.LeveInfo;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 {
@@ -21,13 +19,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
         {
             var globalScale = ImGuiHelpers.GlobalScale;
 
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(selectedLeve, out var leve))
+            if (SheetInfo.LeveInfo.TryGetValue(selectedLeve, out var leve))
             {
-                var jobImage = LeveInfo.Assignment_IconDict[leve.JobAssignmentType].ColorIcon;
-                ImGui.Image(jobImage.GetWrapOrEmpty().Handle, new Vector2(24, 24));
-                ImGui.SameLine();
+                var jobImage = SheetInfo.AssignmentIcons[leve.JobAssignmentType].IconId;
+                GameIcons.DrawInline(jobImage);
                 ImGui.AlignTextToFramePadding();
-                ImGui.Text($"{leve.LeveName}");
+                ImGui.Text($"{leve.Name}");
                 ImGui.SameLine();
                 ImGui.TextDisabled($"ID: {selectedLeve}");
 
@@ -103,7 +100,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
             }
         }
 
-        private static void LeveInfo_Table(LeveInfo.Info_LeveSheetData leve)
+        private static void LeveInfo_Table(SheetInfo.LeveEntry leve)
         {
             ImGui.Separator();
             Theme_Colors.HeaderText($"Leve Info/Rewards");
@@ -150,20 +147,20 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                 // Completion Status
                 ImGui.TableNextRow();
                 ImGui.TableSetColumnIndex(0);
-                GameIcons.DrawInlineOrIcon(LeveInfo.Leve_State[Leve_Status.NotGrabbed], FontAwesomeIcon.CheckSquare);
+                GameIcons.DrawInlineOrIcon(SheetInfo.LeveIcons[Leve_Status.NotGrabbed], FontAwesomeIcon.CheckSquare);
                 ImGui.SameLine();
                 ImGui.AlignTextToFramePadding();
                 ImGui.Text($"Completed");
 
                 ImGui.TableNextColumn();
-                uint statusId = Utils.Leve_IsComplete(selectedLeve) ? LeveInfo.Leve_State[Leve_Status.NotComplete] : LeveInfo.Leve_State[Leve_Status.Complete];
+                uint statusId = Utils.Leve_IsComplete(selectedLeve) ? SheetInfo.LeveIcons[Leve_Status.NotComplete] : SheetInfo.LeveIcons[Leve_Status.Complete];
                 GameIcons.DrawInline(statusId, false);
 
                 // TODO: Throw in potentional item rewards
             }
         }
 
-        private static void NpcDetails_Table(LeveInfo.Info_LeveSheetData leve)
+        private static void NpcDetails_Table(SheetInfo.LeveEntry leve)
         {
             ImGui.Separator();
             Theme_Colors.HeaderText("Leve Vendors");
@@ -178,12 +175,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
                 ImGui.TableHeadersRow();
 ;
-                foreach (var vendor in leve.Npc_Vendors)
+                foreach (var vendor in leve.VendorNpcIds)
                 {
                     ImGui.TableNextRow();
                     ImGui.TableSetColumnIndex(0);
 
-                    if (LeveInfo.Levemete_Info.TryGetValue(vendor, out var vendorInfo))
+                    if (SheetInfo.Levemetes.TryGetValue(vendor, out var vendorInfo))
                     {
                         ImGui.AlignTextToFramePadding();
                         ImGui.Text($"{ExcelHelper.Sheet_TerritoryType.GetRow(vendorInfo.TerritoryId).PlaceName.Value.Name}");
@@ -218,7 +215,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
                 ImGui.TableNextRow();
                 ImGui.TableSetColumnIndex(0);
-                if (LeveInfo.Levemete_Info.TryGetValue(leve.Npc_Turnin, out var turninNpc))
+                if (SheetInfo.Levemetes.TryGetValue(leve.TurninNpcId, out var turninNpc))
                 {
                     ImGui.AlignTextToFramePadding();
                     ImGui.Text($"{ExcelHelper.Sheet_TerritoryType.GetRow(turninNpc.TerritoryId).PlaceName.Value.Name}");
@@ -232,14 +229,14 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
             }
         }
 
-        private static void CraftingDetails_Table(LeveInfo.Info_LeveSheetData leve)
+        private static void CraftingDetails_Table(SheetInfo.LeveEntry leve)
         {
-            if (LeveInfo.LeveJobs_Material.Contains(leve.Job))
+            if (SheetInfo.LeveJobs_Material.Contains(leve.Job))
             {
                 ImGui.Separator();
                 Theme_Colors.HeaderText("Crafting Details");
 
-                var materialInfo = leve.MaterialInfo;
+                var materialInfo = leve.MaterialTurnin;
                 var turninAmount = materialInfo.TurninAmount;
                 var repeatAmount = materialInfo.RepeatAmount;
 
@@ -267,7 +264,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
 
                     ImGui.TableNextColumn();
                     ImGui.AlignTextToFramePadding();
-                    ImGui.Text($"{materialInfo.Item_Name}");
+                    ImGui.Text($"{materialInfo.ItemName}");
 
                     ImGui.TableNextColumn();
                     ImGui.AlignTextToFramePadding();
@@ -276,9 +273,9 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
             }
         }
 
-        private static void GatheringDetails_Table(LeveInfo.Info_LeveSheetData leve)
+        private static void GatheringDetails_Table(SheetInfo.LeveEntry leve)
         {
-            if (LeveInfo.LeveJobs_Gathering.Contains(leve.Job))
+            if (SheetInfo.LeveJobs_Gathering.Contains(leve.Job))
             {
                 ImGui.Separator();
                 Theme_Colors.HeaderText("Gathering Info");
@@ -337,12 +334,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                     ImGui.Text("Area");
 
                     ImGui.TableNextColumn();
-                    var mapInfo = leve.Gather_MapInfo;
+                    var mapInfo = leve.GatherArea;
                     if (ExcelHelper.Sheet_TerritoryType.TryGetRow(mapInfo.TerritoryId, out var territoryName))
                     {
                         if (ImGuiEx.IconButtonWithText(FontAwesomeIcon.Flag, $"{territoryName.PlaceName.Value.Name}"))
                         {
-                            Utils.SetGatheringRingFromWorld(mapInfo.TerritoryId, mapInfo.Location, mapInfo.Radius, $"Leve: {leve.LeveName}");
+                            Utils.SetGatheringRingFromWorld(mapInfo.TerritoryId, mapInfo.Location, mapInfo.Radius, $"Leve: {leve.Name}");
                         }
                     }
 
@@ -357,7 +354,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                     ImGui.SameLine();
                     ImGui_Ice.IconWithTooltip(FontAwesomeIcon.QuestionCircle, ruleInfo);
 
-                    if (leve.Gather_NodeInfo.GatherItems.Count > 0)
+                    if (leve.GatheringRequirement.Items.Count > 0)
                     {
                         ImGui.TableNextRow();
                         ImGui.TableSetColumnIndex(0);
@@ -365,7 +362,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                         ImGui.Text("Mission Goal");
 
                         ImGui.TableNextColumn();
-                        foreach (var item in leve.Gather_NodeInfo.GatherItems)
+                        foreach (var item in leve.GatheringRequirement.Items)
                         {
                             var itemId = item.ItemId;
                             var amount = item.Amount;
