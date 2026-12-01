@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace ChilledLeves.Ui
+namespace ChilledLeves.Ui.Windows
 {
     internal class Window_Overlay : Window
     {

@@ -1,7 +1,7 @@
 ﻿using ChilledLeves.Enums;
 using ChilledLeves.Scheduler.Handlers;
 using ChilledLeves.Utilities;
-using ChilledLeves.Utilities.LeveData;
+using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
 using ECommons.GameHelpers;
@@ -18,11 +18,11 @@ namespace ChilledLeves.Scheduler.Tasks
         {
             string tag = "Task: Grab Leve";
 
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
+            if (SheetInfo.LeveInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
             {
-                var firstVendor = sheetInfo.Npc_Vendors.First();
+                var firstVendor = sheetInfo.VendorNpcIds.First();
 
-                if (LeveInfo.Levemete_Info.TryGetValue(firstVendor, out var vendorInfo))
+                if (SheetInfo.Levemetes.TryGetValue(firstVendor, out var vendorInfo))
                 {
                     P.taskManager.EnqueueMulti
                     (
@@ -35,7 +35,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 }
                 else
                 {
-                    IceLogging.Error($"Missing NPC info on the following leve: {Leve_Helper.LeveToGrab}. Gave Id: {sheetInfo.Npc_Vendors.First()}", tag);
+                    IceLogging.Error($"Missing NPC info on the following leve: {Leve_Helper.LeveToGrab}. Gave Id: {sheetInfo.VendorNpcIds.First()}", tag);
                     Leve_Helper.State = LeveState.Idle;
                 }
             }
@@ -45,14 +45,12 @@ namespace ChilledLeves.Scheduler.Tasks
                 Leve_Helper.State = LeveState.Idle;
             }
         }
-
         public static void Enqueue_ARR()
         {
             string tag = "Task: Grab ARR Leve";
             var arrVendor = C.ARR_NpcId;
 
-
-            if (LeveInfo.Levemete_Info.TryGetValue(arrVendor, out var vendorInfo))
+            if (SheetInfo.Levemetes.TryGetValue(arrVendor, out var vendorInfo))
             {
                 P.taskManager.EnqueueMulti
                 (
@@ -71,7 +69,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
         private static int talkCooldown = 0;
 
-        private static bool OpenLeveWindow(LeveInfo.Info_Vendor npcInfo, uint npcId)
+        private static bool OpenLeveWindow(SheetInfo.VendorEntry npcInfo, uint npcId)
         {
             string tag = "Open Leve Window";
 
@@ -126,7 +124,7 @@ namespace ChilledLeves.Scheduler.Tasks
         {
             string tag = "Select Leve: Addon";
 
-            if (LeveInfo.Leve_SheetInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
+            if (SheetInfo.LeveInfo.TryGetValue(Leve_Helper.LeveToGrab, out var sheetInfo))
             {
                 var kind = sheetInfo.LeveType;
 
@@ -135,7 +133,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     return System.Text.RegularExpressions.Regex.Replace(input, @"\d+", "").Trim();
                 }
 
-                if (!LeveInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
+                if (!SheetInfo.Leve_SelectText.TryGetValue(kind, out var targetText))
                 {
                     if (EzThrottler.Throttle("Error Message Dictionary: LeveKind", 2000))
                         IceLogging.Error($"No text was found to match up in the dictionary. Please report this. {kind}", tag);
@@ -165,6 +163,9 @@ namespace ChilledLeves.Scheduler.Tasks
                     IceLogging.Error($"Hey! We've somehow gotten an invalid leve that doesn't exist in the sheets... {Leve_Helper.LeveToGrab}", tag);
             }
         }
+
+        #region Leve Grabbing
+
         public static int GrabLeveThrottle()
         {
             const int MinimumThrottle = 100;
@@ -175,6 +176,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return Math.Max(floor, userDelay);
         }
+
         public static bool GrabLeve()
         {
             string tag = "Task: Grab Leve";
@@ -187,7 +189,6 @@ namespace ChilledLeves.Scheduler.Tasks
                 IceLogging.Debug("We've accepted the leve, continuing onto checking for multi leves", tag);
 
                 Update_PotentionalMulti();
-
                 return true;
             }
 
@@ -200,18 +201,20 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (GenericHelpers.TryGetAddonMaster<GuildLeve>(out var guildLeve) && guildLeve.IsAddonReady)
             {
-                if (Leve_Helper.LeveToGrab == guildLeve.SelectedLeveId)
+                if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journal) && journal.IsAddonReady)
                 {
-                    if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journal) && journal.IsAddonReady)
+                    if (Leve_Helper.LeveToGrab == guildLeve.SelectedLeveId && SheetInfo.LoadedList().Contains(Leve_Helper.LeveToGrab))
                     {
-                        if (EzThrottler.Throttle("Selecting Journal"))
+                        if (EzThrottler.Throttle("Accepting journal leve"))
+                        {
+                            IceLogging.Verbose($"Leve [{Leve_Helper.LeveToGrab}] was visible in the journal. Accepting it now", tag);
                             GenericHandlers.FireCallback("JournalDetail", true, 3, (int)Leve_Helper.LeveToGrab);
+                        }
+                        return false;
                     }
-
-                    return false;
                 }
 
-                var goalLeve = LeveInfo.Leve_SheetInfo[Leve_Helper.LeveToGrab];
+                var goalLeve = SheetInfo.LeveInfo[Leve_Helper.LeveToGrab];
                 var goalJob = goalLeve.Job;
 
                 if (EzThrottler.Throttle("Current Status of Primary Leve", 1000))
@@ -223,7 +226,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     return false;
                 }
 
-                if (LeveInfo.LoadedList().Contains(Leve_Helper.LeveToGrab))
+                if (SheetInfo.LoadedList().Contains(Leve_Helper.LeveToGrab))
                 {
                     if (EzThrottler.Throttle("Selecting leve", 1000))
                     {
@@ -235,7 +238,6 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return false;
         }
-
         public static bool Grab_ARRLeve()
         {
             string tag = "Task: Grab ARR Leve";
@@ -261,7 +263,7 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (GenericHelpers.TryGetAddonMaster<GuildLeve>(out var guildLeve) && guildLeve.IsAddonReady)
             {
-                var goalLeve = LeveInfo.Leve_SheetInfo[Leve_Helper.LeveToGrab];
+                var goalLeve = SheetInfo.LeveInfo[Leve_Helper.LeveToGrab];
                 var goalJob = goalLeve.Job;
 
                 if (!guildLeve.SelectJob(goalJob, goalLeve.Level))
@@ -269,7 +271,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     IceLogging.Verbose($"We're on the wrong job tab, so going to fix that. Job tab: {goalJob}", tag);
                     return false;
                 }
-                var loadedList = LeveInfo.LoadedList();
+                var loadedList = SheetInfo.LoadedList();
 
                 // this kinda gets messy, so in case I need to review this later...
                 // If we don't have a leve that we were told to grab (will happen on first passthrough intentionally
@@ -277,7 +279,10 @@ namespace ChilledLeves.Scheduler.Tasks
                 {
                     // Checking the priority list to see if we have a leve that we can grab
                     // Checks for the top most prio (user table / first in list) -> the bottom of the listing
-                    if (!loadedList.Any(x => LeveInfo.Leve_SheetInfo[x].Job == goalJob))
+                    if (EzThrottler.Throttle("Throttle Message Info"))
+                        IceLogging.Verbose($"LeveId for Gather Grind is 0", tag);
+
+                    if (!loadedList.Any(x => SheetInfo.LeveInfo[x].Job == goalJob))
                     {
                         IceLogging.Verbose("We haven't... loaded the list with the job. Be patient you dev >.>", tag);
                         return false;
@@ -312,7 +317,7 @@ namespace ChilledLeves.Scheduler.Tasks
                         var refreshLeve = loadedList
                             .Where(x =>
                             {
-                                var info = LeveInfo.Leve_SheetInfo[x];
+                                var info = SheetInfo.LeveInfo[x];
                                 return info.JobAssignmentType == goalLeve.JobAssignmentType
                                     && info.Level == goalLeve.Level;
                             })
@@ -332,24 +337,50 @@ namespace ChilledLeves.Scheduler.Tasks
                 }
                 else
                 {
-                    // We're in a point where we can grab a leve, so going to do so
-                    if (Leve_Helper.ARRLeveToGrab == guildLeve.SelectedLeveId)
+                    var leveId = Leve_Helper.ARRLeveToGrab;
+                    if (EzThrottler.Throttle("Reporting message"))
+                        IceLogging.Verbose($"Reporting leve to grab is: {leveId}", tag);
+
+                    if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journal) && journal.IsAddonReady && journal.TryGetSelectedLeveId(out var journalLeve))
                     {
-                        if (EzThrottler.Throttle("Accepting Leve", 1000))
-                            GenericHandlers.FireCallback("JournalDetail", true, 3, (int)Leve_Helper.ARRLeveToGrab);
-
-                        return false;
-                    }
-
-                    if (EzThrottler.Throttle("Current Status of Primary Leve", 1000))
-                        IceLogging.Verbose($"Currently attempting to grab leve. Goal Leve: {Leve_Helper.ARRLeveToGrab} | Job: {goalJob}", tag);
-
-                    if (LeveInfo.LoadedList().Contains(Leve_Helper.ARRLeveToGrab))
-                    {
-                        if (EzThrottler.Throttle("Selecting leve", 1000))
+                        if (journalLeve == leveId)
                         {
-                            IceLogging.Verbose($"Selecting leve: {Leve_Helper.ARRLeveToGrab}", tag);
-                            guildLeve.SelectProperLeve(guildLeve, Leve_Helper.ARRLeveToGrab);
+                            if (EzThrottler.Throttle("Accepting journal leve"))
+                            {
+                                IceLogging.Verbose($"Leve [{leveId}] was visible in the journal. Accepting it now", tag);
+                                GenericHandlers.FireCallback("JournalDetail", true, 3, (int)leveId);
+                            }
+                            return false;
+                        }
+                        else
+                        {
+                            if (EzThrottler.Throttle("Reporting currently selected leveID"))
+                            {
+                                IceLogging.Verbose("Reporting selected leve id info", tag);
+                                IceLogging.Verbose($"Goal leve to accept: {leveId} | Current visible: {journalLeve} | Is in loaded list? {SheetInfo.LoadedList().Contains(leveId)}", tag);
+                            }
+                            if (SheetInfo.LoadedList().Contains(Leve_Helper.ARRLeveToGrab))
+                            {
+                                if (EzThrottler.Throttle("Selecting leve", 1000))
+                                {
+                                    IceLogging.Verbose($"Selecting leve: {Leve_Helper.ARRLeveToGrab}", tag);
+                                    guildLeve.SelectProperLeve(guildLeve, Leve_Helper.ARRLeveToGrab);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (EzThrottler.Throttle("Current Status of Primary Leve", 1000))
+                            IceLogging.Verbose($"Currently attempting to grab leve. Goal Leve: {Leve_Helper.ARRLeveToGrab} | Job: {goalJob}", tag);
+
+                        if (SheetInfo.LoadedList().Contains(Leve_Helper.ARRLeveToGrab))
+                        {
+                            if (EzThrottler.Throttle("Selecting leve", 1000))
+                            {
+                                IceLogging.Verbose($"Selecting leve: {Leve_Helper.ARRLeveToGrab}", tag);
+                                guildLeve.SelectProperLeve(guildLeve, Leve_Helper.ARRLeveToGrab);
+                            }
                         }
                     }
                 }
@@ -357,6 +388,8 @@ namespace ChilledLeves.Scheduler.Tasks
 
             return false;
         }
+
+        #endregion
 
         private static List<uint> ValidLeves = new();
         private static int ValidAmount = 0;
@@ -366,9 +399,9 @@ namespace ChilledLeves.Scheduler.Tasks
         {
             string tag = "Check MultiLeve";
 
-            var lastLeveInfo = LeveInfo.Leve_SheetInfo[Leve_Helper.LeveToGrab];
+            var lastLeveInfo = SheetInfo.LeveInfo[Leve_Helper.LeveToGrab];
 
-            var currentNpcId = lastLeveInfo.Npc_Vendors.First();
+            var currentNpcId = lastLeveInfo.VendorNpcIds.First();
             var leveList = C.LeveOrder;
 
             ValidLeves = null;
@@ -378,9 +411,9 @@ namespace ChilledLeves.Scheduler.Tasks
 
             foreach (var leve in leveList)
             {
-                if (LeveInfo.Leve_SheetInfo.TryGetValue(leve, out var sheetInfo))
+                if (SheetInfo.LeveInfo.TryGetValue(leve, out var sheetInfo))
                 {
-                    if (sheetInfo.Npc_Vendors.First() != currentNpcId)
+                    if (sheetInfo.VendorNpcIds.First() != currentNpcId)
                     {
                         IceLogging.Verbose($"Leve: {leve} | Not the same npc", tag);
                         continue;
@@ -430,7 +463,7 @@ namespace ChilledLeves.Scheduler.Tasks
                             return false;
                         }
 
-                        var goalLeve = LeveInfo.Leve_SheetInfo[multiLeve];
+                        var goalLeve = SheetInfo.LeveInfo[multiLeve];
                         var goalJob = goalLeve.Job;
 
                         if (EzThrottler.Throttle("Current Status of Multi Leve", 1000))
@@ -442,7 +475,7 @@ namespace ChilledLeves.Scheduler.Tasks
                             return false;
                         }
 
-                        if (LeveInfo.LoadedList().Contains(multiLeve))
+                        if (SheetInfo.LoadedList().Contains(multiLeve))
                         {
                             if (EzThrottler.Throttle("Selecting leve", 1000))
                             {

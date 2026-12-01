@@ -1,6 +1,6 @@
 ﻿using ChilledLeves.Utilities;
 
-namespace ChilledLeves.Ui
+namespace ChilledLeves.Ui.Windows
 {
     internal class Window_Alert : Window
     {

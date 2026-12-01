@@ -37,10 +37,14 @@ public static partial class SettingsUi
         LeveAlertAmount,
         Leve_AutoAlert,
 
-        // Misc
+        // Ui
         ColorTheme,
         ShowActiveOverlay,
         CompactOverlay,
+        UiAnimation,
+        SubWindowSlide,
+
+        // Safety
         SafetyGrabLeveDelay,
         Safety_InteractingDelay,
     };

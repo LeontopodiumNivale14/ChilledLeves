@@ -43,4 +43,6 @@ public partial class Config
     public WindowSelection SelectedTab { get; set; } = WindowSelection.LeveInfo;
     public bool Compact_Ui { get; set; } = false;
     public bool Compact_Icons { get; set; } = false;
+    public bool Animations_Enabled { get; set; } = true;
+    public bool Animations_Slide { get; set; } = true;
 }

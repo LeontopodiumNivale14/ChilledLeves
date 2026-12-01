@@ -2,7 +2,7 @@
 using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 
-namespace ChilledLeves.Ui
+namespace ChilledLeves.Ui.Windows
 {
     internal class Window_Debug : Window
     {
@@ -30,16 +30,20 @@ namespace ChilledLeves.Ui
             ["Table: Aethernet"] = () => Table_Aethernet.Draw(),
             ["Table: Gathering Info"] = () => Table_GatherInfo.Draw(),
             ["Table: Raw Info"] = () => Table_RawInfo.Draw(),
+
             ["Ui: Player Info"] = () => Ui_PlayerInfo.Draw(),
             ["Ui: Gathering Route"] = () => Ui_GatherEditor.Draw(),
             ["UI: Gathering Actions"] = () => Ui_GatheringActions.Draw(),
             ["Ui: Deep Dungeon?"] = () => Ui_DeepDungeonTeset.Draw(),
             ["Ui: Select String"] = () => Ui_SelectString.Draw(),
+
             ["Game: Gathering Items"] = () => Game_GatheringItems.Draw(),
             ["Game: Leve Window"] = () => Game_GuildLeves.Draw(),
+            ["Game: Journal Leve"] = () => Game_JournalDetail.Draw(),
             ["Game: Leve Difficulty"] = () => Game_GuildLeveDifficulty.Draw(),
             ["Game: Active Leve Info"] = () => Game_LeveInfo.Draw(),
             ["Game: Map Info"] = () => Game_MapInfo.Draw(),
+
             ["Debug: Artisan Details"] = () => Debug_ArtisanItems.CraftingDebug(),
             ["Debug: Task Check"] = () => Debug_TaskTest.Draw(),
             ["Debug: Callbacks"] = () => AddonDebugTab.Draw(),
