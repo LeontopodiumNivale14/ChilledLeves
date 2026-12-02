@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChilledLeves.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using static ECommons.UIHelpers.AddonMasterImplementations.AddonMaster;
@@ -13,7 +14,7 @@ namespace ChilledLeves.Ui.DebugTabs
             {
                 ImGui.Text("Journal Addon is ready!");
 
-                if (journalDetail.TryGetSelectedLeveId(out var leveId))
+                if (Utils.TryGetSelectedLeveId(out var leveId))
                 {
                     ImGui.Text($"LeveID is currently: {leveId}");
                 }

@@ -341,7 +341,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     if (EzThrottler.Throttle("Reporting message"))
                         IceLogging.Verbose($"Reporting leve to grab is: {leveId}", tag);
 
-                    if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journal) && journal.IsAddonReady && journal.TryGetSelectedLeveId(out var journalLeve))
+                    if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journal) && journal.IsAddonReady && Utils.TryGetSelectedLeveId(out var journalLeve))
                     {
                         if (journalLeve == leveId)
                         {

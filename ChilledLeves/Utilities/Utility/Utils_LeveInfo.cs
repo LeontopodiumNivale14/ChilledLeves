@@ -7,6 +7,7 @@ using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Application.Network.WorkDefinitions;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.Interop;
 using System.Collections.Generic;
 
@@ -239,5 +240,17 @@ public static partial class Utils
             ImGui_Ice.IconWithTooltip(FontAwesomeIcon.ExclamationTriangle, "Not supported", false);
             ImGui.SameLine();
         }
+    }
+
+    public static unsafe bool TryGetSelectedLeveId(out uint leveId)
+    {
+        leveId = 0;
+
+        var agent = AgentLeveQuest.Instance();
+        if (agent == null) return false;
+        if (agent->LeveRowId == 0) return false;
+
+        leveId = agent->LeveRowId;
+        return true;
     }
 }
