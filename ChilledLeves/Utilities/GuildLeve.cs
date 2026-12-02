@@ -321,6 +321,10 @@ public unsafe class GuildLeve : AddonMasterBase<AddonGuildLeve>
     }
     public void SelectProperLeve(GuildLeve master, uint leveId)
     {
+        var handler = LeveSheets.SheetInfo.GetHandler();
+        if (handler == null || handler->SheetWaiter != null)
+            return;
+
         Callback.Fire(master.Base, true, 13, 0, leveId);
     }
 }
