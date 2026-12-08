@@ -18,7 +18,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Use in game sound effects", ref v))
             {
                 C.PlaySound = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -43,7 +43,7 @@ public static partial class SettingsUi
 
                 C.Sounds = selectedSound; // Set the variable in C
                 SoundAlert.PlaySoundEffect(selectedSound);
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -75,7 +75,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Show Alert Window", ref v))
             {
                 C.ShowOverlayAlert = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -118,7 +118,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Auto-Enable Notifications", ref v))
             {
                 C.Auto_EnableNotif = v;
-                C.Save();
+                C.SaveDebounced();
             }
             if (ImGui.IsItemHovered())
             {

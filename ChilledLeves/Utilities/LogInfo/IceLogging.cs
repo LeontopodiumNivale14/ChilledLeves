@@ -192,7 +192,30 @@ internal static class IceLogging
 
         public static IReadOnlyList<LogEntry> Logs => logs.AsReadOnly();
 
+        /// <summary>
+        /// Bumped whenever an entry is added or the log is cleared, so the log table only rebuilds when something changed.
+        /// </summary>
+        public static int Version { get; private set; }
+
+        /// <summary>
+        /// Copy of the current entries, taken under the lock so a background log can't modify the list mid-read.
+        /// </summary>
+        public static List<LogEntry> Snapshot()
+        {
+            lock (_logLock)
+                return new List<LogEntry>(logs);
+        }
+
+        // Startup data loading and the background config save can log off the game thread
+        private static readonly object _logLock = new();
+
         public static void Log(LogLevel level, string message, string? category = null)
+        {
+            lock (_logLock)
+                LogInternal(level, message, category);
+        }
+
+        private static void LogInternal(LogLevel level, string message, string? category)
         {
             var key = $"{level}|{category ?? ""}|{message}";
             var now = DateTime.Now;
@@ -233,6 +256,7 @@ internal static class IceLogging
             // New unique entry
             var newLog = new LogEntry(level, message, category);
             logs.Add(newLog);
+            Version++;
             recentLogs[key] = newLog;
 
             // Cleanup old entries from recent logs dictionary (older than window)
@@ -267,8 +291,12 @@ internal static class IceLogging
 
         public static void Clear()
         {
-            logs.Clear();
-            recentLogs.Clear();
+            lock (_logLock)
+            {
+                logs.Clear();
+                recentLogs.Clear();
+                Version++;
+            }
         }
 
         public static void CopyToClipboard()

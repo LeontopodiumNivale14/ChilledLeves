@@ -17,7 +17,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Add a delay between grabbing leves", ref v))
             {
                 C.SafetyDelay_LeveGrab = v;
-                C.Save();
+                C.SaveDebounced();
             }
 
             if (v)
@@ -44,7 +44,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Add a delay between interactions", ref v))
             {
                 C.Delay_Interaction = v;
-                C.Save();
+                C.SaveDebounced();
             }
 
             if (v)

@@ -178,7 +178,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.Button("Save"))
                 {
                     gatherProfile.Name = profileName;
-                    C.Save();
+                    C.SaveDebounced();
 
                     NameEditId = -1;
                     profileName = "";
@@ -324,7 +324,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (ImGui.Checkbox("Enable", ref enabled))
             {
                 settings.Enabled = enabled;
-                C.Save();
+                C.SaveDebounced();
             }
 
             uint minGp = settings.GP_Min;

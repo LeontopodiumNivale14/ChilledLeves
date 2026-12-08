@@ -134,7 +134,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                         "Enabling this will update the counts of leves that allow it"))
                                 {
                                     C.AllowMultiTurnin = allowMultiTurnin;
-                                    C.Save();
+                                    C.SaveDebounced();
                                 }
                             }
                             if (mode is StopConditions.Level)
@@ -162,7 +162,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 if (ImGui_Ice.IconToggle(FontAwesomeIcon.LayerGroup, "##GrabMulti", ref allowGrabMulti, "Allow grabbing multiple leves"))
                                 {
                                     C.GrabMulti = allowGrabMulti;
-                                    C.Save();
+                                    C.SaveDebounced();
                                 }
                             }
 
@@ -174,7 +174,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 var fullList = C.ARR_LevemetPriority[selectedNpc];
 
                                 SortInPlace(fullList, x => SheetInfo.LeveInfo[x].JobAssignmentType == selectedJob, selectedOption);
-                                C.Save();
+                                C.SaveDebounced();
                             }
 
                             ImGui.TableNextColumn();
@@ -352,7 +352,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.RadioButton(SelectedMode(level), currentStopMode == level))
                 {
                     C.ARR_StopCondition = level;
-                    C.Save();
+                    C.SaveDebounced();
                     ImGui.CloseCurrentPopup();
                 }
                 ImGui_Ice.IconWithTooltip(FontAwesomeIcon.QuestionCircle, "Run this levemete until you hit a particular level on the selected class");
@@ -361,7 +361,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.RadioButton(SelectedMode(complete), currentStopMode == complete))
                 {
                     C.ARR_StopCondition = complete;
-                    C.Save();
+                    C.SaveDebounced();
                     ImGui.CloseCurrentPopup();
                 }
                 ImGui_Ice.IconWithTooltip(FontAwesomeIcon.QuestionCircle, "Run this levemete until all leves are counted from this npc");
@@ -369,7 +369,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.RadioButton(SelectedMode(noAllowance), currentStopMode == noAllowance))
                 {
                     C.ARR_StopCondition = noAllowance;
-                    C.Save();
+                    C.SaveDebounced();
                     ImGui.CloseCurrentPopup();
                 }
                 ImGui_Ice.IconWithTooltip(FontAwesomeIcon.QuestionCircle, "Run this levemete until you have no more allowance to do so");

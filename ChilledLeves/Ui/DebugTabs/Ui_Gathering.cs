@@ -41,7 +41,7 @@ namespace ChilledLeves.Ui.DebugTabs
                     if (success && !string.IsNullOrEmpty(path))
                     {
                         C.RouteSaveLocation = path;
-                        C.Save();
+                        C.SaveDebounced();
                         PluginLog.Information($"Export path set to: {path}");
                     }
                 });

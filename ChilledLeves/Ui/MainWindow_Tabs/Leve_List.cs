@@ -210,7 +210,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (ImGuiEx.IconButton(FontAwesomeIcon.Folder, "##NewFolder"))
             {
                 C.AddFolder();
-                C.Save();
+                C.SaveDebounced();
             }
 
             if (ImGui.IsItemHovered())
@@ -232,7 +232,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     continue;
 
                 C.SortMode = mode;
-                C.Save();
+                C.SaveDebounced();
             }
         }
 
@@ -289,13 +289,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.MenuItem("Move up"))
                 {
                     C.MoveList(list, -1);
-                    C.Save();
+                    C.SaveDebounced();
                 }
 
                 if (ImGui.MenuItem("Move down"))
                 {
                     C.MoveList(list, 1);
-                    C.Save();
+                    C.SaveDebounced();
                 }
 
                 ImGui.Separator();
@@ -306,7 +306,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.MenuItem("(None)", "", list.FolderId == null))
                 {
                     C.MoveListToFolder(list, null);
-                    C.Save();
+                    C.SaveDebounced();
                 }
 
                 foreach (var folder in SortFolders())
@@ -315,7 +315,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                         continue;
 
                     C.MoveListToFolder(list, folder.Id);
-                    C.Save();
+                    C.SaveDebounced();
                 }
 
                 ImGui.EndMenu();
@@ -351,13 +351,13 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (ImGui.MenuItem("Move up"))
                 {
                     C.MoveFolder(folder, -1);
-                    C.Save();
+                    C.SaveDebounced();
                 }
 
                 if (ImGui.MenuItem("Move down"))
                 {
                     C.MoveFolder(folder, 1);
-                    C.Save();
+                    C.SaveDebounced();
                 }
             }
 
@@ -366,7 +366,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (ImGui.MenuItem("Delete (lists move to root)"))
             {
                 C.DeleteFolder(folder.Id);
-                C.Save();
+                C.SaveDebounced();
             }
 
             ImGui.EndPopup();
@@ -400,7 +400,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     folder.Name = name;
                 }
 
-                C.Save();
+                C.SaveDebounced();
                 ImGui.CloseCurrentPopup();
             }
 
@@ -445,7 +445,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (payload.IsDelivery() && C.FindPlaylist(_draggedListId) is { } dragged)
                 {
                     C.MoveListNextTo(dragged, target, after);
-                    C.Save();
+                    C.SaveDebounced();
                 }
             }
 
@@ -481,7 +481,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (!listPayload.IsNull && C.FindPlaylist(_draggedListId) is { } list)
             {
                 C.MoveListToFolder(list, target.Id);
-                C.Save();
+                C.SaveDebounced();
             }
 
             var folderPayload = ImGui.AcceptDragDropPayload(FolderPayload, LineFlags);
@@ -492,7 +492,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 if (folderPayload.IsDelivery() && C.FindFolder(_draggedFolderId) is { } folder)
                 {
                     C.MoveFolderNextTo(folder, target, after);
-                    C.Save();
+                    C.SaveDebounced();
                 }
             }
 
@@ -515,7 +515,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
             if (!payload.IsNull && C.FindPlaylist(_draggedListId) is { } list)
             {
                 C.MoveListToFolder(list, null);
-                C.Save();
+                C.SaveDebounced();
             }
 
             ImGui.EndDragDropTarget();
@@ -661,7 +661,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
         {
             var result = C.Import(ImGui.GetClipboardText());
             if (result.Success)
-                C.Save();
+                C.SaveDebounced();
 
             ShowResult(result.Success, result.Message);
         }
@@ -746,7 +746,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     if (ImGui.Button("Save New Name##Name"))
                     {
                         C.RenameList(savedList, _newName);
-                        C.Save();
+                        C.SaveDebounced();
 
                         _newName = string.Empty;
                         _editName = false;
@@ -769,7 +769,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     {
                         savedList.Description = _descriptionInfo;
                         savedList.Touch();
-                        C.Save();
+                        C.SaveDebounced();
 
                         _descriptionInfo = string.Empty;
                         _editDescription = false;
@@ -855,7 +855,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                 C.LeveOrder.Add(leve.Id);
                 C.LeveList[leve.Id] = leve.Amount;
             }
-            C.Save();
+            C.SaveDebounced();
         }
 
         private static void AddToCurrent(List<SheetInfo.Info_List> leveList)
@@ -867,7 +867,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
                 C.LeveList[leve.Id] = leve.Amount;
             }
-            C.Save();
+            C.SaveDebounced();
         }
 
         #endregion

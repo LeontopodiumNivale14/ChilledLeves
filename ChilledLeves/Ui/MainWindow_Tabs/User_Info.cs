@@ -163,7 +163,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             if (ImGui.Checkbox("##AlertWhenAmount", ref showAlert))
                             {
                                 value.AllowNotification = showAlert;
-                                C.Save();
+                                C.SaveDebounced();
                             }
 
                             ImGui.TableNextColumn();
@@ -179,7 +179,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                                 if (ImGui.Checkbox("##HideCharacter", ref hide))
                                 {
                                     value.Blacklisted = hide;
-                                    C.Save();
+                                    C.SaveDebounced();
                                 }
                             }
                             if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))

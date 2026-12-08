@@ -17,6 +17,9 @@ using ECommons.Configuration;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using Pictomancy;
+using ECommons.Logging;
+using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ChilledLeves;
 
@@ -50,9 +53,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     // Pictoservice dependency
     public static PctContext PictoService;
 
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     public ChilledLeves(IDalamudPluginInterface pi)
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     {
         P = this;
         ECommonsMain.Init(pi, P, ECommons.Module.DalamudReflector, ECommons.Module.ObjectFunctions);
@@ -94,13 +95,9 @@ public sealed class ChilledLeves : IDalamudPlugin
         window_Overlay = new();
         window_CraftDetails = new();
 
-
-
         taskManager = new(taskConfig);
         navTask = new(taskConfig);
 
-        Svc.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
-        Svc.PluginInterface.UiBuilder.Draw += OnDraw;
         Svc.PluginInterface.UiBuilder.OpenMainUi += () =>
         {
             window_Main.IsOpen = true;
@@ -109,22 +106,68 @@ public sealed class ChilledLeves : IDalamudPlugin
         {
 
         };
-        EzCmd.Add("/chilledleves", OnCommand, """
-            Open plugin interface
-            /chilledleves start | stop - starts/stops the turnin process
-            /chilledleves s|settings - Opens the worklist menu
-            /leveitalone - alias
-            """);
-        EzCmd.Add("/leveitalone", OnCommand);
-        Svc.Framework.Update += Tick;
 
-        ExcelHelper.Init();
-        SheetInfo.GenerateSheetInfo();
-        Config_Migrate.UpdateConfig();
-        RouteLoader.LoadAllRoutes();
-        RouteLoader.LoadExternalRoutes();
-        Gather_Util.Update_GatheringDetails();
+        // There's a lot of loading shit that doesn't need to be done immediately (Mainly sheets + route stuff)
+        // So going to grab the config for these, load it all up post thread (and async) so you don't get a 3 second hitch with updating
+        var routeSaveLocation = C.RouteSaveLocation;
+        var timer = Stopwatch.StartNew();
+
+        _ = Task.Run(() =>
+        {
+            ExcelHelper.Init();
+            SheetInfo.GenerateSheetData();
+            RouteLoader.LoadAllRoutes();
+            RouteLoader.LoadExternalRoutes(routeSaveLocation);
+
+            IceLogging.Info($"Background data load took {timer.ElapsedMilliseconds}ms", "Startup");
+        }).ContinueWith(t =>
+        {
+            if (t.IsFaulted)
+            {
+                PluginLog.Error($"ChilledLeves failed to load its data:\n{t.Exception}");
+                return;
+            }
+
+            // Back on the game thread for config writes, draw/tick hooks and commands
+            Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                if (disposed)
+                    return;
+
+                // Exceptions in here would otherwise vanish inside the framework task, and the UI would never hook up
+                try
+                {
+                    SheetInfo.ApplySheetDataToConfig();
+                    Config_Migrate.UpdateConfig();
+                    Gather_Util.Update_GatheringDetails();
+                }
+                catch (Exception ex)
+                {
+                    PluginLog.Error($"ChilledLeves failed to sync its config with the sheet data:\n{ex}");
+                }
+
+                Svc.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
+                Svc.PluginInterface.UiBuilder.Draw += OnDraw;
+                EzCmd.Add("/chilledleves", OnCommand, """
+                    Open plugin interface
+                    /chilledleves start | stop - starts/stops the turnin process
+                    /chilledleves s|settings - Opens the worklist menu
+                    /leveitalone - alias
+                    """);
+                EzCmd.Add("/leveitalone", OnCommand);
+                Svc.Framework.Update += Tick;
+
+                DataReady = true;
+                IceLogging.Info($"Plugin ready after {timer.ElapsedMilliseconds}ms", "Startup");
+            });
+        });
     }
+
+    /// <summary>
+    /// True once the sheet/route data has finished loading and the draw + tick hooks are attached.
+    /// </summary>
+    public static bool DataReady { get; private set; } = false;
+    private bool disposed = false;
 
     private void Tick(object _)
     {
@@ -149,9 +192,11 @@ public sealed class ChilledLeves : IDalamudPlugin
 
     public void Dispose()
     {
+        disposed = true;
         Safe(() => Svc.Framework.Update -= Tick);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= OnDraw);
+        Safe(EzConfigExtensions.FlushPendingSave);
         GameIcons.ClearAll();
         AddonDebugTab.DisposeInstance();
         ECommonsMain.Dispose();

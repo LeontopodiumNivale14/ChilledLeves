@@ -18,7 +18,7 @@ internal class Leve_MainTab
         if (ImGui.Checkbox("Use Ice Theme", ref useCustomTheme))
         {
             C.UseIceTheme = useCustomTheme;
-            C.Save();
+            C.SaveDebounced();
         }
         ImGui.SameLine();
         ImGuiEx.Icon(FontAwesomeIcon.QuestionCircle);
@@ -32,7 +32,7 @@ internal class Leve_MainTab
         if (ImGui.Checkbox("Rapid Import Leves", ref rapidImport))
         {
             C.RapidImport = rapidImport;
-            C.Save();
+            C.SaveDebounced();
         }
         ImGui.SameLine();
         ImGuiEx.Icon(FontAwesomeIcon.QuestionCircle);
@@ -57,7 +57,7 @@ internal class Leve_MainTab
                 C.Leve_Filter[filter.Key] = false;
             }
             C.Leve_Filter["Favorites"] = favorites;
-            C.Save();
+            C.SaveDebounced();
         }
 
         bool showCompleted = C.Leve_Filter["Completed"];
@@ -68,7 +68,7 @@ internal class Leve_MainTab
                 C.Leve_Filter[filter.Key] = false;
             }
             C.Leve_Filter["Completed"] = showCompleted;
-            C.Save();
+            C.SaveDebounced();
         }
 
         bool showInCompleted = C.Leve_Filter["Incomplete"];
@@ -79,7 +79,7 @@ internal class Leve_MainTab
                 C.Leve_Filter[filter.Key] = false;
             }
             C.Leve_Filter["Incomplete"] = showInCompleted;
-            C.Save();
+            C.SaveDebounced();
         }
 
         ImGui.Dummy(new(0, 5));
@@ -233,7 +233,7 @@ internal class Leve_MainTab
         {
             foreach (var jobName in C.Assignemnt_Filter.Keys.ToList())
                 C.Assignemnt_Filter[jobName] = jobName == selectedClass;
-            C.Save();
+            C.SaveDebounced();
         }
     }
 }

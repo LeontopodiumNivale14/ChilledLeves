@@ -52,7 +52,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     if (ImGui_Ice.IconToggle(FontAwesomeIcon.LayerGroup, "##GrabMulti", ref allowGrabMulti, "Allow grabbing multiple leves"))
                     {
                         C.GrabMulti = allowGrabMulti;
-                        C.Save();
+                        C.SaveDebounced();
                     }
 
                     ImGui.SameLine();
@@ -65,7 +65,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             "Enabling this will update the counts of leves that allow it"))
                     {
                         C.AllowMultiTurnin = allowMultiTurnin;
-                        C.Save();
+                        C.SaveDebounced();
                     }
 
                     ImGui.SameLine();
@@ -77,7 +77,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             $"Useful if you don't want to set the last leve to like... {9999:N0}"))
                     {
                         C.RepeatLastLeve = repeatLastLeve;
-                        C.Save();
+                        C.SaveDebounced();
                     }
 
                     if (ImGui.Button("Add Other Leves"))
@@ -224,7 +224,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                         foreach (var leve in levesToRemove)
                         {
                             C.LeveOrder.Remove(leve);
-                            C.Save();
+                            C.SaveDebounced();
                         }
                     }
                     else

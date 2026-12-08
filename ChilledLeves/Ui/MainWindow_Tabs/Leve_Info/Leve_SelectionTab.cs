@@ -15,9 +15,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
         public static int LeveCount = 0;
         public static int Leve_Total = 0;
 
+        // The sheet data doesn't change after load, so sort it once instead of re-sorting ~1800 leves every frame
+        private static List<KeyValuePair<uint, SheetInfo.LeveEntry>>? _sortedLeves;
+
         public static void Draw()
         {
-            var sortedLeves = SheetInfo.LeveInfo
+            var sortedLeves = _sortedLeves ??= SheetInfo.LeveInfo
                 .Where(x => SheetInfo.AssignmentIcons.ContainsKey(x.Value.JobAssignmentType))
                 .OrderBy(x => x.Value.Job)
                 .ThenBy(x => x.Key)

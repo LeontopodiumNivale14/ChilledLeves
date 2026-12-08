@@ -75,14 +75,19 @@ namespace ChilledLeves.Resources
             PluginLog.Information($"Loaded {Leve_Routes.Count} leve gathering routes");
         }
 
-        public static void LoadExternalRoutes()
+        public static void LoadExternalRoutes() => LoadExternalRoutes(C.RouteSaveLocation);
+
+        /// <summary>
+        /// Takes the folder as a parameter so startup can call this off the game thread without reading the config there.
+        /// </summary>
+        public static void LoadExternalRoutes(string routeSaveLocation)
         {
             string tag = "Route Loader: Loading External";
 
-            if (string.IsNullOrEmpty(C.RouteSaveLocation) || !Directory.Exists(C.RouteSaveLocation))
+            if (string.IsNullOrEmpty(routeSaveLocation) || !Directory.Exists(routeSaveLocation))
                 return;
 
-            var files = Directory.EnumerateFiles(C.RouteSaveLocation, "*.json", SearchOption.AllDirectories);
+            var files = Directory.EnumerateFiles(routeSaveLocation, "*.json", SearchOption.AllDirectories);
 
             int overwritten = 0, added = 0;
 
@@ -108,7 +113,7 @@ namespace ChilledLeves.Resources
             }
 
             if (overwritten > 0 || added > 0)
-                IceLogging.Verbose($"External routes: {overwritten} overwritten, {added} added from {C.RouteSaveLocation}", tag);
+                IceLogging.Verbose($"External routes: {overwritten} overwritten, {added} added from {routeSaveLocation}", tag);
         }
 
         public static void SaveRoute(GatheringRoute route, string outputDirectory)

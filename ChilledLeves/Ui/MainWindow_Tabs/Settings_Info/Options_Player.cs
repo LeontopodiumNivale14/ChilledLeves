@@ -19,7 +19,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Extract Spiritbonded Gear", ref v))
             {
                 C.Extract_Spiritbond = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };

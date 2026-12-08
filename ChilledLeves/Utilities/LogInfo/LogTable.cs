@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Dalamud.Interface.Utility;
 using ChilledLeves.Gui.ImGuiTable;
 using static ChilledLeves.Utilities.LogInfo.IceLogging;
 
@@ -14,7 +15,7 @@ internal class LogTableInfo
         private readonly CategoryColumn _category = new();
         private readonly MessageColumn _message = new();
 
-        private int _lastSeenCount = -1;
+        private int _lastSeenVersion = -1;
 
         public LogTable()
         {
@@ -29,11 +30,19 @@ internal class LogTableInfo
         public override void LoadRows()
         {
             Rows.Clear();
-            Rows.AddRange(LogSystem.Logs);
+            Rows.AddRange(LogSystem.Snapshot());
         }
 
+        /// <summary>
+        /// Rebuilds the rows only when a log was added or cleared. (This used to copy, filter and re-sort up to 1000 rows every frame.)
+        /// Repeat counts still update live, since the rows are the same LogEntry objects.
+        /// </summary>
         public void Reload()
         {
+            if (_lastSeenVersion == LogSystem.Version)
+                return;
+
+            _lastSeenVersion = LogSystem.Version;
             Rows.Clear();
             LoadRows();
             RowsLoaded = true;
@@ -42,12 +51,27 @@ internal class LogTableInfo
         }
     }
 
+    /// <summary>
+    /// Fixed column width that fits both the header (label/filter box + sort arrow) and the widest cell. <br></br>
+    /// Table.cs multiplies widths by GlobalScale, and CalcTextSize is already scaled, so divide it back out
+    /// (otherwise the columns end up the wrong size at any UI scale other than 100%).
+    /// </summary>
+    internal static float FitWidth(string header, float contentWidth)
+    {
+        var style = ImGui.GetStyle();
+        var headerWidth = ImGui.CalcTextSize(header).X + style.FramePadding.X * 2 + Table.ArrowWidth * ImGuiHelpers.GlobalScale + style.ItemInnerSpacing.X;
+        return MathF.Max(headerWidth, contentWidth) / ImGuiHelpers.GlobalScale;
+    }
+
     public sealed class TimeColumn : Column<LogEntry>
     {
         public TimeColumn()
         {
             Label = "Time";
-            Width = ImGui.CalcTextSize("00:00:00 - 00:00:00").X;
+            // Repeated logs draw "time - time" as three items with SameLine, so the gaps are ItemSpacing, not a space character.
+            // Measuring the plain string was ~10px too narrow and cut off the second timestamp.
+            var content = ImGui.CalcTextSize("00:00:00").X * 2 + ImGui.CalcTextSize("-").X + ImGui.GetStyle().ItemSpacing.X * 2;
+            Width = FitWidth(Label, content);
             Flags = ImGuiTableColumnFlags.WidthFixed;
         }
 
@@ -80,7 +104,8 @@ internal class LogTableInfo
         public CountColumn()
         {
             LabelKey = "Count";
-            SetFixedWidth(ImGui.CalcTextSize("x000").X);
+            // "x000" alone was narrower than the "Count" header, so the header got clipped
+            SetFixedWidth(FitWidth(LabelKey, ImGui.CalcTextSize("x0000").X));
             Flags = ImGuiTableColumnFlags.WidthFixed;
         }
 
@@ -102,7 +127,7 @@ internal class LogTableInfo
         public LevelColumn()
         {
             Label = "Level";
-            SetFixedWidth(ImGui.CalcTextSize("Warning").X);
+            SetFixedWidth(FitWidth(Label, Enum.GetNames<LogLevel>().Max(x => ImGui.CalcTextSize(x).X)));
             AllFlags = Enum.GetValues<LogLevel>().Aggregate((a, b) => a | b);
             _filterValue = AllFlags;
             Flags = ImGuiTableColumnFlags.WidthFixed;

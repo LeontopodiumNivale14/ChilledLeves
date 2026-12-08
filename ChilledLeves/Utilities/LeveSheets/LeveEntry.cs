@@ -237,13 +237,16 @@ public static partial class SheetInfo
     }
     private static void Ensure_LeveConfig()
     {
+        // Only save once at the end, this used to queue a save per leve (~1800 of them) on every load
+        bool changed = false;
         foreach (var leve in LeveInfo)
         {
-            if (!C.LeveList.ContainsKey(leve.Key))
-                C.LeveList[leve.Key] = 0;
-
-            C.SaveDebounced();
+            if (C.LeveList.TryAdd(leve.Key, 0))
+                changed = true;
         }
+
+        if (changed)
+            C.SaveDebounced();
     }
     private static void GatherGrindSetup()
     {
@@ -256,7 +259,9 @@ public static partial class SheetInfo
         {
             GatherGrind_Levemetes.Add(levemete.Key);   
         }
-
+    }
+    private static void GatherGrindPriorityConfig()
+    {
         var arrList = C.ARR_LevemetPriority;
 
         foreach (var (id, list) in arrList)

@@ -180,7 +180,7 @@ internal class GatherGrind_Table
                 return;
 
             C.ARR_NpcId = row.NpcId;
-            C.Save();
+            C.SaveDebounced();
             ImGui.CloseCurrentPopup();
         }
     }

@@ -59,13 +59,23 @@ public static partial class SheetInfo
         public int Radius { get; set; } = 0;
     }
 
-    public static void GenerateSheetInfo()
+    /// <summary>
+    /// Builds everything that only comes from the game sheets. Doesn't touch the config, so it's safe to run off the game thread.
+    /// </summary>
+    public static void GenerateSheetData()
     {
         GenerateLeveInfo();
         GenerateAssignmentIcons();
-
-        Ensure_LeveConfig();
         GatherGrindSetup();
         UpdateSelectString();
+    }
+
+    /// <summary>
+    /// Syncs the config with the sheet data (new leves, levemete priority lists). Run on the game thread after <see cref="GenerateSheetData"/>.
+    /// </summary>
+    public static void ApplySheetDataToConfig()
+    {
+        Ensure_LeveConfig();
+        GatherGrindPriorityConfig();
     }
 }

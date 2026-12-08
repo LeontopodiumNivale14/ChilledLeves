@@ -58,7 +58,7 @@ namespace ChilledLeves.Ui.MainWindow_Tabs.Leve_Info
                                 C.LeveList[selectedLeve] = 1;
                         }
 
-                        C.Save();
+                        C.SaveDebounced();
                     }
                 }
                 if (PriorityGrindJobs.Contains(leve.Job) && leve.Level < 60 && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))

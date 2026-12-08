@@ -85,12 +85,17 @@ public partial class Table<T> : IDisposable
 
     public virtual float CalculateLineHeight()
     {
-        return ImGui.GetTextLineHeightWithSpacing();
+        // The clipper needs the real row height. A table row is text height + top/bottom cell padding,
+        // not text + ItemSpacing. When those differ (theme, style, pushed CellPadding) the clipper skips the
+        // wrong amount of space, so rows pop in/out while scrolling and the last rows get cut off.
+        return ImGui.GetTextLineHeight() + ImGui.GetStyle().CellPadding.Y * 2;
     }
 
     // Override to give a table a fixed outer size (e.g. inside an auto-sizing popup).
+    // With ScrollY the outer size is the scroll viewport. Without it, the Y value is a *minimum* height,
+    // so passing the full available region forces the table to fill the parent and makes the parent scroll. Zero = size to content.
     protected virtual Vector2 GetOuterSize()
-        => ImGui.GetContentRegionAvail();
+        => Flags.HasFlag(ImGuiTableFlags.ScrollY) ? ImGui.GetContentRegionAvail() : Vector2.Zero;
 
     public virtual void LoadRows()
     {

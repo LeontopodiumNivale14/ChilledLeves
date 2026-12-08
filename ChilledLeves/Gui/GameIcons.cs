@@ -10,12 +10,20 @@ using SixLabors.ImageSharp.Processing;
 using SixLabors.ImageSharp.Processing.Processors.Transforms;
 using System.Collections.Concurrent;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ChilledLeves.Gui;
 
 public static class GameIcons
 {
     private static readonly ConcurrentDictionary<CacheKey, IDalamudTextureWrap?> Cache = [];
+
+    // Icons being decoded/resized on a background thread. Draw leaves an empty space for them until they're ready.
+    private static readonly ConcurrentDictionary<CacheKey, byte> Pending = [];
+
+    // Bumped by Invalidate/ClearAll so a resize that finishes afterwards doesn't put a stale texture back
+    private static int _generation;
 
     public static IResampler Resampler { get; set; } = KnownResamplers.Lanczos3;
     public static int MaximumSize { get; set; } = 512;
@@ -47,7 +55,14 @@ public static class GameIcons
     {
         var width = (int)MathF.Round(size.X);
         var height = (int)MathF.Round(size.Y);
-        if (Get(lookup, width, height, grey) is not { } texture) return false;
+        if (Get(lookup, width, height, grey, out var pending) is not { } texture)
+        {
+            if (!pending) return false;
+
+            // Still loading: reserve the space so the layout doesn't jump when it appears
+            ImGui.Dummy(new Vector2(width, height));
+            return true;
+        }
         var position = ImGui.GetCursorScreenPos();
         ImGui.SetCursorScreenPos(new Vector2(MathF.Round(position.X), MathF.Round(position.Y)));
         ImGui.Image(texture.Handle, new Vector2(width, height));
@@ -82,16 +97,17 @@ public static class GameIcons
         return clicked;
     }
 
-    public static bool TryGetScaledIcon(uint iconId, int size, out IDalamudTextureWrap texture, bool grey = false) => TryGetScaledIcon(new GameIconLookup(iconId), size, size, out texture, grey);
+    public static bool TryGetScaledIcon(uint iconId, int size, out IDalamudTextureWrap? texture, bool grey = false) => TryGetScaledIcon(new GameIconLookup(iconId), size, size, out texture, grey);
 
-    public static bool TryGetScaledIcon(GameIconLookup lookup, int width, int height, out IDalamudTextureWrap texture, bool grey = false)
+    public static bool TryGetScaledIcon(GameIconLookup lookup, int width, int height, out IDalamudTextureWrap? texture, bool grey = false)
     {
-        texture = Get(lookup, width, height, grey);
+        texture = Get(lookup, width, height, grey, out _);
         return texture != null;
     }
 
     public static void Invalidate(uint iconId)
     {
+        Interlocked.Increment(ref _generation);
         foreach (var x in Cache)
         {
             if (x.Key.IconId != iconId) continue;
@@ -101,6 +117,7 @@ public static class GameIcons
 
     public static void ClearAll()
     {
+        Interlocked.Increment(ref _generation);
         foreach (var x in Cache)
         {
             GenericHelpers.Safe(() => x.Value?.Dispose());
@@ -108,27 +125,52 @@ public static class GameIcons
         GenericHelpers.Safe(Cache.Clear);
     }
 
-    private static IDalamudTextureWrap? Get(GameIconLookup lookup, int width, int height, bool grey)
+    /// <summary>
+    /// Returns the cached texture, or null. The first request for an icon/size starts the decode + resize on a
+    /// background thread (pending = true) instead of doing it inside the frame.
+    /// </summary>
+    private static IDalamudTextureWrap? Get(GameIconLookup lookup, int width, int height, bool grey, out bool pending)
     {
+        pending = false;
         if (width <= 0 || height <= 0 || width > MaximumSize || height > MaximumSize) return null;
         var key = new CacheKey(lookup.IconId, lookup.ItemHq, lookup.HiRes, lookup.Language, width, height, grey);
         if (Cache.TryGetValue(key, out var cached)) return cached;
 
-        IDalamudTextureWrap? texture = null;
+        pending = true;
+        if (!Pending.TryAdd(key, 0))
+            return null;
+
+        var generation = Volatile.Read(ref _generation);
+        Task.Run(() =>
+        {
+            var texture = Load(lookup, width, height, grey);
+
+            if (generation == Volatile.Read(ref _generation))
+                Cache[key] = texture;
+            else
+                GenericHelpers.Safe(() => texture?.Dispose());
+
+            Pending.TryRemove(key, out _);
+        });
+
+        return null;
+    }
+
+    private static IDalamudTextureWrap? Load(GameIconLookup lookup, int width, int height, bool grey)
+    {
         try
         {
             if (TryGetTexFile(lookup, out var file) && file.Header.Width > 0 && file.Header.Height > 0)
-                texture = Resample(file, lookup.IconId, width, height, grey);
-            else
-                PluginLog.Warning($"[GameIcons] Could not find icon {lookup.IconId}");
+                return Resample(file, lookup.IconId, width, height, grey);
+
+            PluginLog.Warning($"[GameIcons] Could not find icon {lookup.IconId}");
         }
         catch (Exception e)
         {
             PluginLog.Warning($"[GameIcons] Could not resample icon {lookup.IconId} to {width}x{height}:\n{e}");
         }
 
-        Cache[key] = texture;
-        return texture;
+        return null;
     }
 
     private static IDalamudTextureWrap Resample(TexFile file, uint iconId, int width, int height, bool grey)
@@ -153,7 +195,7 @@ public static class GameIcons
         return Svc.Texture.CreateFromRaw(RawImageSpecification.Bgra32(width, height), bitmap, $"ECommons.GameIcons {iconId}@{width}x{height}{suffix}");
     }
 
-    private static bool TryGetTexFile(GameIconLookup lookup, out TexFile file)
+    private static bool TryGetTexFile(GameIconLookup lookup, out TexFile? file)
     {
         file = null;
         if (!Svc.Texture.TryGetIconPath(lookup, out var path)) return false;

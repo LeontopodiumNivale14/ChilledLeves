@@ -21,7 +21,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Use Mount", ref v))
             {
                 C.UseMount = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -37,7 +37,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Allow Flying", ref v))
             {
                 C.OptionalFly = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -155,7 +155,7 @@ public static partial class SettingsUi
                 {
                     C.MountId = mount.Key;
                     C.MountName = mount.Value;
-                    C.Save();
+                    C.SaveDebounced();
                     ImGui.CloseCurrentPopup();
                 }
             }

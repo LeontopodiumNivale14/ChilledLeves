@@ -19,7 +19,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Use Ice Theme", ref v))
             {
                 C.UseIceTheme = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -35,7 +35,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Show progress overlay while running", ref v))
             {
                 C.ShowActiveOverlay = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -51,7 +51,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Compact Tabs on Sidebar", ref v))
             {
                 C.Compact_Ui = v;
-                C.Save();
+                C.SaveDebounced();
             }
         }
     };
@@ -67,7 +67,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Enable Ui Animations", ref v))
             {
                 C.Animations_Enabled = v;
-                C.Save();
+                C.SaveDebounced();
             }
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Sliding sidebar highlight and tab fade-in.\nTurn off if you get motion sickness or just don't like them.");
@@ -85,7 +85,7 @@ public static partial class SettingsUi
             if (ImGui.Checkbox("Slide tab content in", ref v))
             {
                 C.Animations_Slide = v;
-                C.Save();
+                C.SaveDebounced();
             }
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Content also slides in when switching tabs.\nOff = fade only (gentler on the eyes).");
