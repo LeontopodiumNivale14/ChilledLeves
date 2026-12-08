@@ -126,4 +126,12 @@ public static partial class Utils
     public static int GetGp() => (int)(Player.Object?.CurrentGp ?? 0);
 
     public static int MaxGp() => (int)(Player.Object?.MaxGp ?? 0);
+    public static unsafe int GetFreeSlotCount()
+    {
+        var manager = InventoryManager.Instance();
+        if (manager == null)
+            return 0;
+
+        return (int)manager->GetEmptySlotsInBag();
+    }
 }

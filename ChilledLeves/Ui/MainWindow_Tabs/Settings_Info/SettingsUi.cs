@@ -44,6 +44,9 @@ public static partial class SettingsUi
         UiAnimation,
         SubWindowSlide,
 
+        // Player Options
+        Spiritbond_Extract,
+
         // Safety
         SafetyGrabLeveDelay,
         Safety_InteractingDelay,

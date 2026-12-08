@@ -54,10 +54,11 @@ namespace ChilledLeves.Scheduler.Tasks
             {
                 P.taskManager.EnqueueMulti
                 (
-                    new(() => Task_Travel.AethernetTask_Grab(vendorInfo), "Traveling to vendor NPC"),
-                    new(() => OpenLeveWindow(vendorInfo, arrVendor), "Opening Leve Menu"),
-                    new(() => Grab_ARRLeve(), "Grabbing the leve from the vendor"),
-                    new(() => LeaveVendor(), "Leaving the leve Vendor")
+                    new(() => Task_Travel.AethernetTask_Grab(vendorInfo), "Gather Grind: Traveling to vendor NPC"),
+                    new(() => OpenLeveWindow(vendorInfo, arrVendor), "Gather Grind: Opening Leve Menu"),
+                    new(() => Grab_ARRLeve(), "Gather Grind: Grab Leve from Vendor"),
+                    new(() => CheckOtherLeves(), "Gather Grind: Check Other Leves"),
+                    new(() => LeaveVendor(), "Gather Grind: Leaving the leve Vendor")
                 );
             }
             else
@@ -208,7 +209,7 @@ namespace ChilledLeves.Scheduler.Tasks
                         if (EzThrottler.Throttle("Accepting journal leve"))
                         {
                             IceLogging.Verbose($"Leve [{Leve_Helper.LeveToGrab}] was visible in the journal. Accepting it now", tag);
-                            GenericHandlers.FireCallback("JournalDetail", true, 3, (int)Leve_Helper.LeveToGrab);
+                            Ecom_Handler.FireCallback("JournalDetail", true, 3, (int)Leve_Helper.LeveToGrab);
                         }
                         return false;
                     }
@@ -246,11 +247,12 @@ namespace ChilledLeves.Scheduler.Tasks
                 return false;
 
             var arrList = Leve_Helper.ValidARRLeves;
-            bool anyAccepted = arrList.Where(x => Utils.Leve_IsAccepted(x)).Any();
+            bool anyAccepted = arrList.Where(x => Utils.Leve_IsAccepted(x)).Any() || Utils.Leve_IsAccepted(Leve_Helper.ARRLeveToGrab);
 
             if (anyAccepted)
             {
                 IceLogging.Debug("We've accepted the leve for ARR Grind Mode, continuing to do said leve", tag);
+                Update_PotentionalMulti();
                 return true;
             }
 
@@ -348,7 +350,7 @@ namespace ChilledLeves.Scheduler.Tasks
                             if (EzThrottler.Throttle("Accepting journal leve"))
                             {
                                 IceLogging.Verbose($"Leve [{leveId}] was visible in the journal. Accepting it now", tag);
-                                GenericHandlers.FireCallback("JournalDetail", true, 3, (int)leveId);
+                                Ecom_Handler.FireCallback("JournalDetail", true, 3, (int)leveId);
                             }
                             return false;
                         }
@@ -402,7 +404,13 @@ namespace ChilledLeves.Scheduler.Tasks
             var lastLeveInfo = SheetInfo.LeveInfo[Leve_Helper.LeveToGrab];
 
             var currentNpcId = lastLeveInfo.VendorNpcIds.First();
-            var leveList = C.LeveOrder;
+            List<uint> leveList = new();
+            if (Leve_Helper.SelectedMode == ModeSelection.ARR_Grind && C.GrabMulti)
+                leveList = Leve_Helper.ValidARRLeves;
+            else
+                leveList = C.LeveOrder;
+
+            var loadedLeves = SheetInfo.LoadedList();
 
             ValidLeves = null;
             ValidLeves = new();
@@ -422,6 +430,12 @@ namespace ChilledLeves.Scheduler.Tasks
                     if (sheetInfo.AllowanceCost != LastCost)
                     {
                         IceLogging.Verbose($"Leve: {leve} | Not the same cost", tag);
+                        continue;
+                    }
+
+                    if (!loadedLeves.Contains(leve))
+                    {
+                        IceLogging.Verbose($"Skipping [{leve}] due to the vendor not having it", tag);
                         continue;
                     }
 
@@ -457,7 +471,7 @@ namespace ChilledLeves.Scheduler.Tasks
                         {
                             if (EzThrottler.Throttle("Grabbing Multi-Leve"))
                             {
-                                GenericHandlers.FireCallback("JournalDetail", true, 3, (int)multiLeve);
+                                Ecom_Handler.FireCallback("JournalDetail", true, 3, (int)multiLeve);
                             }
 
                             return false;

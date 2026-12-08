@@ -5,7 +5,7 @@ using Callback = ECommons.Automation.Callback;
 
 namespace ChilledLeves.Scheduler.Handlers
 {
-    internal class GenericHandlers
+    internal class Ecom_Handler
     {
         internal static bool? Throttle(string name, int ms)
         {

@@ -81,7 +81,7 @@ namespace ChilledLeves.Ui.Windows.MainWindow
 
         private void DrawTabList(bool compact, float height)
         {
-            using var list = ImRaii.Child("CL_TabList", new Vector2(0, height), false);
+            using var list = ImRaii.Child("CL_TabList", new Vector2(0, height), false, ImGuiWindowFlags.NoScrollbar);
             if (!list.Success)
                 return;
 

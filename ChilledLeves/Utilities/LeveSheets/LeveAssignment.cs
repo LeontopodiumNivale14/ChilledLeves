@@ -39,5 +39,10 @@ public static partial class SheetInfo
                 IconId = (uint)iconId
             };
         }
+        AssignmentIcons[AssignmentType.None] = new()
+        {
+            Name = "All",
+            IconId = 60071,
+        };
     }
 }

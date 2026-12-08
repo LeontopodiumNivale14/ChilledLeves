@@ -124,14 +124,45 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                             ImGui.Text($"Stop when: {SelectedMode(mode)}");
 
                             ImGui.TableNextColumn();
+                            if (selectedJob is AssignmentType.Fisher)
+                            {
+                                bool allowMultiTurnin = C.AllowMultiTurnin;
+                                if (ImGui_Ice.IconToggle(FontAwesomeIcon.CheckDouble, "##MultiTurnin", ref allowMultiTurnin,
+                                        "Allow Multi-Turnin Leves\n\n" +
+                                        "If a leve has multiple turnins, this will allow you to do said multiple turnins of the leve.\n" +
+                                        "This really only applies for specific leves below Lv. 80, as post that they stopped doing this.\n" +
+                                        "Enabling this will update the counts of leves that allow it"))
+                                {
+                                    C.AllowMultiTurnin = allowMultiTurnin;
+                                    C.Save();
+                                }
+                            }
                             if (mode is StopConditions.Level)
                             {
+                                if (selectedJob is AssignmentType.Fisher)
+                                {
+                                    ImGui.SameLine();
+                                }
+
                                 ImGui.SetNextItemWidth(200);
                                 var arr_stopLv = C.ARR_StopLevel;
                                 if (ImGui.InputUInt("Lv.", ref arr_stopLv, 0, 10))
                                 {
                                     C.ARR_StopLevel = arr_stopLv;
                                     C.SaveDebounced();
+                                }
+                            }
+                            else if (mode is StopConditions.Complete)
+                            {
+                                if (selectedJob is AssignmentType.Fisher)
+                                {
+                                    ImGui.SameLine();
+                                }
+                                bool allowGrabMulti = C.GrabMulti;
+                                if (ImGui_Ice.IconToggle(FontAwesomeIcon.LayerGroup, "##GrabMulti", ref allowGrabMulti, "Allow grabbing multiple leves"))
+                                {
+                                    C.GrabMulti = allowGrabMulti;
+                                    C.Save();
                                 }
                             }
 
