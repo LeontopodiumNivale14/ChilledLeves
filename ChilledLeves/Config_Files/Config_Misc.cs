@@ -11,6 +11,7 @@ public partial class Config
     public int LeveGrab_DelayTimer { get; set; } = 500;
     public bool Delay_Interaction { get; set; } = false;
     public int Interaction_DelayTimer { get; set; } = 500;
+    public bool StylistEquip { get; set; } = false;
 
     public bool InteractionDelay()
     {

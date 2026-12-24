@@ -24,6 +24,15 @@ public static class GameIcons
 
     // Bumped by Invalidate/ClearAll so a resize that finishes afterwards doesn't put a stale texture back
     private static int _generation;
+    private static readonly Configuration DecodeConfig = CreateDecodeConfig();
+    private static readonly SemaphoreSlim DecodeSlots = new(Math.Clamp(Environment.ProcessorCount / 4, 1, 3));
+
+    private static Configuration CreateDecodeConfig()
+    {
+        var config = Configuration.Default.Clone();
+        config.MaxDegreeOfParallelism = 1;
+        return config;
+    }
 
     public static IResampler Resampler { get; set; } = KnownResamplers.Lanczos3;
     public static int MaximumSize { get; set; } = 512;
@@ -141,16 +150,23 @@ public static class GameIcons
             return null;
 
         var generation = Volatile.Read(ref _generation);
-        Task.Run(() =>
+        Task.Run(async () =>
         {
-            var texture = Load(lookup, width, height, grey);
+            await DecodeSlots.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var texture = Load(lookup, width, height, grey);
 
-            if (generation == Volatile.Read(ref _generation))
-                Cache[key] = texture;
-            else
-                GenericHelpers.Safe(() => texture?.Dispose());
-
-            Pending.TryRemove(key, out _);
+                if (generation == Volatile.Read(ref _generation))
+                    Cache[key] = texture;
+                else
+                    GenericHelpers.Safe(() => texture?.Dispose());
+            }
+            finally
+            {
+                DecodeSlots.Release();
+                Pending.TryRemove(key, out _);
+            }
         });
 
         return null;
@@ -176,7 +192,7 @@ public static class GameIcons
     private static IDalamudTextureWrap Resample(TexFile file, uint iconId, int width, int height, bool grey)
     {
         //these are bgra, not rgba
-        using var image = Image.LoadPixelData<Bgra32>(file.ImageData, file.Header.Width, file.Header.Height);
+        using var image = Image.LoadPixelData<Bgra32>(DecodeConfig, file.ImageData, file.Header.Width, file.Header.Height);
         image.Mutate(x =>
         {
             x.Resize(width, height, Resampler);
@@ -193,6 +209,33 @@ public static class GameIcons
 
         var suffix = grey ? " (grey)" : "";
         return Svc.Texture.CreateFromRaw(RawImageSpecification.Bgra32(width, height), bitmap, $"ECommons.GameIcons {iconId}@{width}x{height}{suffix}");
+    }
+
+    /// <summary>
+    /// Trying to just mitigate that first initial hitch that can happen whenever loading up the window for the first time
+    /// </summary>
+    public static void Prewarm()
+    {
+        try
+        {
+            var pixels = new byte[8 * 8 * 4];
+            using var image = Image.LoadPixelData<Bgra32>(DecodeConfig, pixels, 8, 8);
+            image.Mutate(x =>
+            {
+                x.Resize(4, 4, Resampler);
+                x.Grayscale(GrayscaleMode.Bt709);
+                x.Brightness(GreyBrightness);
+                x.Opacity(GreyOpacity);
+            });
+
+            var bitmap = new byte[4 * 4 * 4];
+            image.CopyPixelDataTo(bitmap);
+            using var texture = Svc.Texture.CreateFromRaw(RawImageSpecification.Bgra32(4, 4), bitmap, "ChilledLeves.GameIcons prewarm");
+        }
+        catch (Exception e)
+        {
+            PluginLog.Warning($"[GameIcons] Prewarm failed (icons still work, the first one just costs more):\n{e}");
+        }
     }
 
     private static bool TryGetTexFile(GameIconLookup lookup, out TexFile? file)

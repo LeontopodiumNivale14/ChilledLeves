@@ -49,6 +49,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     internal ArtisanIPC artisan;
     internal GatherChill gatherChill;
     internal AutoRetainerIPC autoRetainer;
+    internal StylistIPC stylist;
 
     // Pictoservice dependency
     public static PctContext PictoService;
@@ -85,6 +86,7 @@ public sealed class ChilledLeves : IDalamudPlugin
         artisan = new();
         gatherChill = new();
         autoRetainer = new();
+        stylist = new();
 
         // all the windows
         windowSystem = new();
@@ -118,6 +120,7 @@ public sealed class ChilledLeves : IDalamudPlugin
             SheetInfo.GenerateSheetData();
             RouteLoader.LoadAllRoutes();
             RouteLoader.LoadExternalRoutes(routeSaveLocation);
+            GameIcons.Prewarm();
 
             IceLogging.Info($"Background data load took {timer.ElapsedMilliseconds}ms", "Startup");
         }).ContinueWith(t =>

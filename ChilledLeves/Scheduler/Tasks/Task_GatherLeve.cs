@@ -6,6 +6,7 @@ using ChilledLeves.Utilities.GatheringHelper;
 using ChilledLeves.Utilities.LeveSheets;
 using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
+using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -51,6 +52,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     IceLogging.Verbose("Queueing up travel system now", tag);
                     P.taskManager.Enqueue(() => Task_Travel.Aethernet_GatheringTravel(routeInfo), "Traveling for gathering leve");
                     P.taskManager.Enqueue(() => Task_Spiritbond.Enqueue(), "Checking for spiritbond");
+                    P.taskManager.Enqueue(() => JobSwap(), "Checking for job Change");
                     P.taskManager.Enqueue(() => Initiate_GatheringLeve(), "Initiating Gathering Leve");
                 }
                 else
@@ -142,6 +144,52 @@ namespace ChilledLeves.Scheduler.Tasks
             return false;
         }
 
+        private static bool JobSwap()
+        {
+            string tag = "Gather: Job Swap";
+
+            var leve = Leve_Helper.LeveToGrab;
+            var job = SheetInfo.LeveInfo[leve].Job;
+            if (Player.Job != job)
+            {
+                if (EzThrottler.Throttle("Swap jobs", 2000))
+                {
+                    IceLogging.Verbose("We need to swap jobs to even be able to do this, so that's what we're going to do. *-I hope you have one unlocked-*", tag);
+                    Utils.TaskClassChange(job);
+                }
+
+                return false;
+            }
+            else
+            {
+                if (P.stylist.Installed && C.StylistEquip)
+                {
+                    IceLogging.Verbose("We were asked to make sure stylist equipped our gearset, so going to do so before doing anything else", tag);
+                    P.stylist.UpdateCurrentGearsetEx(null, true);
+
+                    P.taskManager.Insert(() => StylistEquip(), "Equipping gearset via stylist");
+                }
+                return true;
+            }
+        }
+        private static bool StylistEquip()
+        {
+            string tag = "Gather: Stylist is running";
+
+            if (P.stylist.IsBusy())
+            {
+                if (EzThrottler.Throttle("Waiting for stylist to finish", 1000))
+                    IceLogging.Verbose("Waiting for stylist to finish equipping", tag);
+
+                return false;
+            }
+            else
+            {
+                IceLogging.Debug("Stylist is finished equipping, continuing on", tag);
+                return true;
+            }
+        }
+
         private static unsafe bool Initiate_GatheringLeve()
         {
             string tag = "Gather: Initiate";
@@ -174,18 +222,6 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (GenericHelpers.TryGetAddonMaster<JournalDetail>(out var journalDetail) && journalDetail.IsAddonReady)
             {
-                var job = SheetInfo.LeveInfo[leve].Job;
-                if (Player.Job != job)
-                {
-                    if (EzThrottler.Throttle("Swap jobs", 2000))
-                    {
-                        IceLogging.Verbose("We need to swap jobs to even be able to do this, so that's what we're going to do. *-I hope you have one unlocked-*", tag);
-                        Utils.TaskClassChange(job);
-                    }
-
-                    return false;
-                }
-
                 if (journalDetail.CanInitiate)
                 {
                     if (EzThrottler.Throttle("Initiating quest", 2000))

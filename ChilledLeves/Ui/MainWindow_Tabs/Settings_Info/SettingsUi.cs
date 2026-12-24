@@ -45,7 +45,11 @@ public static partial class SettingsUi
         SubWindowSlide,
 
         // Player Options
+        SelfRepair,
+        DarkMatter,
+        RepairAmount,
         Spiritbond_Extract,
+        StylistEquip,
 
         // Safety
         SafetyGrabLeveDelay,
