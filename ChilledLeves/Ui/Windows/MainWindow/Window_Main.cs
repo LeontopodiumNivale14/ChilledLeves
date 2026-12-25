@@ -1,28 +1,113 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Gui;
 using ChilledLeves.Ui.DebugTabs;
 using ChilledLeves.Ui.MainWindow_Tabs;
 using ChilledLeves.Ui.MainWindow_Tabs.Settings_Info;
 using ChilledLeves.Utilities;
-using Dalamud.Interface.Colors;
-using Dalamud.Interface.Utility;
-using Dalamud.Interface.Utility.Raii;
-using System.Collections.Generic;
-using System.Reflection;
+using ChillCore.Gui.Windows;
 
 namespace ChilledLeves.Ui.Windows.MainWindow
 {
-    internal partial class Window_Main : Window
+    // The sidebar, theme, and animations all come from ChillCore. This is just the tabs + what goes on top of the sidebar
+    internal class Window_Main : IceTabWindow<WindowSelection>
     {
+        protected override WindowSelection SelectedTab { get => C.SelectedTab; set => C.SelectedTab = value; }
+
         public Window_Main() : base($"Chilled Leves [{P.GetType().Assembly.GetName().Version}] ###ChilledLeves_MainWindow")
         {
-            Flags = ImGuiWindowFlags.None;
             SizeConstraints = new()
             {
                 MinimumSize = new(200, 200)
             };
             P.windowSystem.AddWindow(this);
-            TitleBarButtons.Add(new() { ShowTooltip = () => ImGui.SetTooltip("♥ Ko-fi (Buy me an ice coffee)"), Icon = FontAwesomeIcon.Heart, IconOffset = new(1, 1), Click = _ => GenericHelpers.ShellStart("https://ko-fi.com/ice643269") });
+            AddTitleBarLink(FontAwesomeIcon.Heart, "♥ Ko-fi (Buy me an ice coffee)", "https://ko-fi.com/ice643269");
+
+            Tabs[WindowSelection.LeveInfo] = new()
+            {
+                Icon = FontAwesomeIcon.BookBookmark,
+                Label = "Leve Info",
+                Draw = () => Leve_Details.Draw(),
+                HoverHint = "See what all leves you have / what you need to complete",
+            };
+            Tabs[WindowSelection.LeveManifest] = new()
+            {
+                Icon = FontAwesomeIcon.PersonChalkboard,
+                Label = "Leve Playlist",
+                Draw = () => Leve_Playlist.Draw(),
+                HoverHint = "Formally named worklist\n" +
+                            "Run all the leves you have queue'd up in a row",
+            };
+            Tabs[WindowSelection.SavedList] = new()
+            {
+                Icon = FontAwesomeIcon.Save,
+                Label = "Saved Playlist",
+                Draw = () => Leve_List.Draw(),
+                HoverHint = "View all your saved playlist, and also curated ones as well",
+            };
+            Tabs[WindowSelection.ARR_Grind] = new()
+            {
+                Icon = FontAwesomeIcon.PersonThroughWindow,
+                Label = "Gathering Grind",
+                Draw = () => Leve_GatherGrind.Draw(),
+                HoverHint = "Also known as ARR/HW Grind\n" +
+                            "Used to grind gatherer's up since you need to reroll\n" +
+                            "everything from ARR->HW for BTN/MIN/FSH",
+            };
+            Tabs[WindowSelection.UserInfo] = new()
+            {
+                Icon = FontAwesomeIcon.Users,
+                Label = "User Info",
+                Draw = () => User_Info.Draw(),
+                HoverHint = "Keep track of your characters and how many leves they have",
+            };
+            Tabs[WindowSelection.GatherProfiles] = new()
+            {
+                Icon = FontAwesomeIcon.Leaf,
+                Label = "Gather Profiles",
+                Draw = () => Gathering_Profiles.Draw(),
+                HoverHint = "Set what gathering buffs you want to use on BTN/MIN mission kinds",
+            };
+            Tabs[WindowSelection.NpcInfo] = new()
+            {
+                Icon = FontAwesomeIcon.PersonWalkingLuggage,
+                Label = "Levemetes",
+                Draw = () => Levemetes_Info.Draw(),
+                HoverHint = "See what levemete has what leve",
+            };
+            Tabs[WindowSelection.PluginInfo] = new()
+            {
+                Icon = FontAwesomeIcon.Wrench,
+                Label = "Integrations",
+                Draw = () => PluginDetails.Draw(),
+                HoverHint = "What plugins are required/recommended",
+            };
+            Tabs[WindowSelection.Logs] = new()
+            {
+                Icon = FontAwesomeIcon.Clipboard,
+                Label = "Logs",
+                Draw = () => User_Logs.Draw(),
+                HoverHint = "You know how I ask you to see logs if you have a bug report?\n" +
+                            "Yeah, it's this tab",
+            };
+            Tabs[WindowSelection.RouteEditor] = new()
+            {
+                Icon = FontAwesomeIcon.Route,
+                Label = "Route Editor",
+                Draw = () => Route_Editor.Draw(),
+            };
+            Tabs[WindowSelection.Debug] = new()
+            {
+                Icon = FontAwesomeIcon.Qrcode,
+                Label = "Debug",
+                Draw = () => Ui_LeveInfo.Draw(),
+            };
+
+            SetFooterTab(WindowSelection.Settings, new()
+            {
+                Icon = FontAwesomeIcon.Cogs,
+                Label = "Settings",
+                Draw = () => SettingsUi.Draw(),
+                HoverHint = "Plugin settings... nothing else here",
+            });
         }
 
         public void Dispose()
@@ -30,262 +115,26 @@ namespace ChilledLeves.Ui.Windows.MainWindow
             P.windowSystem.RemoveWindow(this);
         }
 
-        public override void Draw()
+        protected override void DrawSidebarHeader(bool compact)
         {
-            using var colors = C.UseIceTheme ? ImRaii.PushColor(ImGuiCol.Header, Theme_Colors.HeaderBg) : default;
-            if (C.UseIceTheme)
-            {
-                colors.Push(ImGuiCol.HeaderHovered, Theme_Colors.HeaderHovered);
-                colors.Push(ImGuiCol.HeaderActive, Theme_Colors.HeaderActive);
-                colors.Push(ImGuiCol.Button, Theme_Colors.ButtonBg);
-                colors.Push(ImGuiCol.ButtonHovered, Theme_Colors.ButtonHovered);
-                colors.Push(ImGuiCol.ButtonActive, Theme_Colors.ButtonActive);
-                colors.Push(ImGuiCol.WindowBg, Theme_Colors.DarkSlate);
-                colors.Push(ImGuiCol.FrameBg, Theme_Colors.FrameBg);
-                colors.Push(ImGuiCol.FrameBgHovered, Theme_Colors.FrameBgHovered);
-                colors.Push(ImGuiCol.FrameBgActive, Theme_Colors.FrameBgActive);
-                colors.Push(ImGuiCol.CheckMark, Theme_Colors.IceBlue);
-                colors.Push(ImGuiCol.Text, Theme_Colors.FrostWhite);
-            }
+            DrawPluginIcon("ChilledLeves.images.icon.png", 0.35f, compact);
 
-            using var style = C.UseIceTheme ? ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 4.0f) : default;
-
-            SelectableSidebar();
-            ImGui.SameLine();
-            DetailsInfo();
-        }
-
-        private void SelectableSidebar()
-        {
-            var scale = ImGuiHelpers.GlobalScale;
-            bool compact = C.Compact_Icons;
-
-            float scaledWidth = (compact ? (C.Compact_Ui ? 52 : 62) : 200) * scale;
-            var height = ImGui.GetContentRegionAvail().Y;
-
-            using var childColors = C.UseIceTheme ? ImRaii.PushColor(ImGuiCol.ChildBg, Theme_Colors.ChildBg) : default;
-
-            using var sidebarSelection = ImRaii.Child("CL_SidebarSelection", new(scaledWidth, height), true);
-            if (!sidebarSelection.Success)
-                return;
-
-            PluginIcon(compact);
-
-            // Everything left over after the footer goes to the scrollable tab list
-            float footerHeight = GetFooterHeight(compact);
-            float listHeight = MathF.Max(0f, ImGui.GetContentRegionAvail().Y - footerHeight);
-
-            DrawTabList(compact, listHeight);
-            DrawSidebarFooter(compact);
-        }
-
-        private void DrawTabList(bool compact, float height)
-        {
-            using var list = ImRaii.Child("CL_TabList", new Vector2(0, height), false, ImGuiWindowFlags.NoScrollbar);
-            if (!list.Success)
-                return;
-
-            // Content-space origin (already accounts for scroll) so recorded rects survive scrolling
-            var origin = ImGui.GetCursorScreenPos();
-            float width = ImGui.GetContentRegionAvail().X;
-
-            // Drawn first so it sits behind the icons and labels
-            UpdateAndDrawIndicator(origin, compact);
-
+            // Compact has no room for the allowance bar, so it moves into the icon tooltip
             if (compact)
             {
-                foreach (var item in TabItems)
-                {
-                    if (IconTabButton(item.Value.Icon, item.Value.Label, item.Value.HoverHint, item.Key == C.SelectedTab))
-                        SelectTab(item.Key);
+                if (ImGui.IsItemHovered())
+                    ImGui.SetTooltip($"Allowances: {Utils.Allowances}/100\nNext in: {Utils.NextAllowances:hh':'mm':'ss}");
 
-                    RecordTabRect(item.Key, origin, false, width, 0f);
-                }
-
+                SidebarSeparator();
                 return;
             }
 
-            using var table = ImRaii.Table("##tabList", 3, ImGuiTableFlags.None);
-            if (!table)
-                return;
+            SidebarSeparator();
 
-            var scale = ImGuiHelpers.GlobalScale;
-            ImGui.TableSetupColumn("accent", ImGuiTableColumnFlags.WidthFixed, 4 * scale);
-            ImGui.TableSetupColumn("icon", ImGuiTableColumnFlags.WidthFixed, 24 * scale);
-            ImGui.TableSetupColumn("label", ImGuiTableColumnFlags.WidthStretch);
+            ImGui_Ice.Draw_XPBar(Utils.Allowances, 100, $"Allowances: {Utils.Allowances}/100");
+            ImGui.Text($"Next in: {Utils.NextAllowances:hh':'mm':'ss}");
 
-            // Selectable is one row tall; pad by the cell padding so the indicator covers the full row
-            float padY = ImGui.GetStyle().CellPadding.Y;
-
-            foreach (var item in TabItems)
-            {
-                if (C.Compact_Ui)
-                    DrawSelectable_Icon_Small(item.Value, item.Key, false);
-                else
-                    DrawSelectable_Icon(item.Value, item.Key, false);
-
-                RecordTabRect(item.Key, origin, true, width, padY);
-            }
-        }
-
-        private static void SelectTab(WindowSelection tab)
-        {
-            C.SelectedTab = tab;
-            C.SaveDebounced();
-        }
-
-        private static void ToggleCompact()
-        {
-            C.Compact_Icons = !C.Compact_Icons;
-            C.SaveDebounced();
-        }
-
-        private static float GetIconButtonSide(FontAwesomeIcon icon)
-        {
-            float scale = ImGuiHelpers.GlobalScale;
-
-            ImGui.PushFont(UiBuilder.IconFont);
-            var iconSize = ImGui.CalcTextSize(icon.ToIconString());
-            ImGui.PopFont();
-
-            // Same formula as IconTabButton so the footer matches the tab buttons
-            float padding = (C.Compact_Ui ? 4f : 9f) * scale;
-            return MathF.Max(iconSize.X, iconSize.Y) + padding * 2f;
-        }
-
-        private static float GetFooterHeight(bool compact)
-        {
-            float scale = ImGuiHelpers.GlobalScale;
-            var style = ImGui.GetStyle();
-
-            float side = GetIconButtonSide(FontAwesomeIcon.AngleDoubleLeft);
-            float gap = (C.Compact_Ui ? 2f : 4f) * scale;
-            float separator = style.ItemSpacing.Y * 2f + 1f;
-            float slack = 6f * scale;
-
-            // Compact: toggle stacked above settings. Expanded: one shared row.
-            float buttons = compact ? side * 2f + gap : side;
-
-            return separator + buttons + style.ItemSpacing.Y + slack;
-        }
-
-        private static void DrawSidebarFooter(bool compact)
-        {
-            _indicatorOwnsSelection = false;
-
-            ImGui.Separator();
-
-            bool settingsSelected = C.SelectedTab == WindowSelection.Settings;
-
-            if (compact)
-            {
-                if (IconTabButton(FontAwesomeIcon.AngleDoubleRight, "Expand sidebar", string.Empty, false))
-                    ToggleCompact();
-
-                if (IconTabButton(SettingsTab.Icon, SettingsTab.Label, SettingsTab.HoverHint, settingsSelected))
-                    SelectTab(WindowSelection.Settings);
-
-                return;
-            }
-
-            float side = GetIconButtonSide(FontAwesomeIcon.AngleDoubleLeft);
-            float rowWidth = ImGui.GetContentRegionAvail().X - side - ImGui.GetStyle().ItemSpacing.X;
-
-            if (SettingsRow(rowWidth, side, settingsSelected))
-                SelectTab(WindowSelection.Settings);
-
-            ImGui.SameLine();
-
-            if (IconTabButton(FontAwesomeIcon.AngleDoubleLeft, "Collapse sidebar", string.Empty, false))
-                ToggleCompact();
-        }
-
-        private static bool SettingsRow(float width, float height, bool isSelected)
-        {
-            float scale = ImGuiHelpers.GlobalScale;
-
-            var pos = ImGui.GetCursorScreenPos();
-            bool clicked = ImGui.InvisibleButton("##tab_Settings", new Vector2(width, height));
-
-            bool hovered = ImGui.IsItemHovered();
-            var drawList = ImGui.GetWindowDrawList();
-            var rounding = ImGui.GetStyle().FrameRounding;
-
-            // --- Background (same colors the table rows use) ---
-            if (isSelected)
-                drawList.AddRectFilled(pos, pos + new Vector2(width, height), ImGui.GetColorU32(ImGuiCol.HeaderActive), rounding);
-            else if (hovered)
-                drawList.AddRectFilled(pos, pos + new Vector2(width, height), ImGui.GetColorU32(ImGuiCol.HeaderHovered), rounding);
-
-            // --- Accent bar (selected only) ---
-            float accentWidth = 4f * scale;
-            if (isSelected)
-            {
-                var accent = C.UseIceTheme ? Theme_Colors.SidebarAccent : ImGuiColors.ParsedGold;
-                drawList.AddRectFilled(pos, pos + new Vector2(accentWidth, height), ImGui.GetColorU32(accent));
-            }
-
-            // --- Icon, centered in a 24px slot after the accent bar ---
-            float iconSlot = 24f * scale;
-
-            ImGui.PushFont(UiBuilder.IconFont);
-            var iconSize = ImGui.CalcTextSize(SettingsTab.Icon.ToIconString());
-            var iconPos = new Vector2(
-                pos.X + accentWidth + (iconSlot - iconSize.X) * 0.5f,
-                pos.Y + (height - iconSize.Y) * 0.5f);
-            drawList.AddText(iconPos, ImGui.GetColorU32(ImGuiCol.Text), SettingsTab.Icon.ToIconString());
-            ImGui.PopFont();
-
-            // --- Label ---
-            var labelPos = new Vector2(
-                pos.X + accentWidth + iconSlot + 4f * scale,
-                pos.Y + (height - ImGui.GetTextLineHeight()) * 0.5f);
-            drawList.AddText(labelPos, ImGui.GetColorU32(ImGuiCol.Text), SettingsTab.Label);
-
-            if (hovered && SettingsTab.HoverHint != string.Empty)
-                ImGui.SetTooltip(SettingsTab.HoverHint);
-
-            return clicked;
-        }
-
-        private void DetailsInfo()
-        {
-            var selectedTab = C.SelectedTab;
-
-            Action? draw;
-            if (selectedTab == WindowSelection.Settings)
-            {
-                draw = SettingsTab.Draw;
-            }
-            else if (TabItems.TryGetValue(selectedTab, out var tabInfo))
-            {
-                draw = tabInfo.Draw;
-            }
-            else
-            {
-                ImGui.Text($"Can't find the tab: {selectedTab}");
-                return;
-            }
-
-            float progress = GetTransitionProgress(selectedTab);
-            bool animating = progress < 1f;
-
-            ImGui.SameLine();
-
-            // Only push the style while animating so the steady state is untouched
-            using var alpha = animating ? ImRaii.PushStyle(ImGuiStyleVar.Alpha, progress) : default;
-
-            if (animating)
-            {
-                float slide = (1f - progress) * TransitionSlidePx * ImGuiHelpers.GlobalScale;
-
-                if (TransitionStyle == TabTransitionStyle.FadeSlideX)
-                    ImGui.SetCursorPosX(ImGui.GetCursorPosX() + slide);
-                else if (TransitionStyle == TabTransitionStyle.FadeSlideY)
-                    ImGui.SetCursorPosY(ImGui.GetCursorPosY() + slide);
-            }
-
-            draw();
+            SidebarSeparator();
         }
     }
 }

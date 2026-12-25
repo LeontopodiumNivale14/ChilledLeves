@@ -19,6 +19,13 @@ global using static ECommons.GenericHelpers;
 
 global using static ChilledLeves.ChilledLeves;
 
+// Everything that comes from ChillCore. Doing these one at a time instead of the whole namespace,
+// that way it doesn't fight with Ecommons over things like Svc and GenericHelpers while both are still in here
+global using GameIcons = ChillCore.Gui.GameIcons;
+global using IceLogging = ChillCore.Logging.IceLogging;
+global using ImGui_Ice = ChillCore.Gui.IceGui;
+global using Theme_Colors = ChillCore.Gui.Theme_Colors;
+
 // tables being used acrossed the plugin
 global using Dalamud.Plugin.Services;
 

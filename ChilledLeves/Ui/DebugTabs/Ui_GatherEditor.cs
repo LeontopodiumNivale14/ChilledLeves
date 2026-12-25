@@ -1,5 +1,4 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Gui;
 using ChilledLeves.Resources;
 using ChilledLeves.Scheduler.Handlers;
 using ChilledLeves.Utilities;

@@ -1,5 +1,4 @@
-﻿using ChilledLeves.Gui;
-using ChilledLeves.Utilities;
+﻿using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.NameUtility;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.GameHelpers;

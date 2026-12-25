@@ -1,5 +1,4 @@
-﻿using ChilledLeves.Gui;
-using ChilledLeves.Utilities.GatheringHelper;
+﻿using ChilledLeves.Utilities.GatheringHelper;
 using Dalamud.Interface.Utility.Raii;
 using ECommons.ExcelServices;
 

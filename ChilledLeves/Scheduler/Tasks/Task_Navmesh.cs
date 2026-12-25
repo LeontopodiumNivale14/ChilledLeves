@@ -1120,7 +1120,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     if (EzThrottler.Throttle("Commence Navmesh Movement"))
                     {
                         P.navmesh.SetTolerance(0.25f);
-                        IceLogging.DestinationLogs.Log(pos);
+                        DestinationLogs.Log(pos);
                         P.navmesh.PathfindAndMoveTo(pos, true);
                     }
                 }

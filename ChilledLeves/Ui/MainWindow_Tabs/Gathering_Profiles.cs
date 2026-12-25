@@ -1,5 +1,4 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Gui;
 using ChilledLeves.Utilities.GatheringHelper;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;

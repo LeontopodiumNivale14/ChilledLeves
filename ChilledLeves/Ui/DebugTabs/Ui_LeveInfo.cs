@@ -1,5 +1,4 @@
-﻿using ChilledLeves.Gui;
-using ChilledLeves.Utilities;
+﻿using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;

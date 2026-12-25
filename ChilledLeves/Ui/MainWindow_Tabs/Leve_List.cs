@@ -1,5 +1,4 @@
-﻿using ChilledLeves.Gui;
-using ChilledLeves.Utilities.LeveSheets;
+﻿using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;

@@ -59,22 +59,7 @@ namespace ChilledLeves.Ui.Windows
 
         public static void DrawDebugInfo()
         {
-            using var colors = C.UseIceTheme ? ImRaii.PushColor(ImGuiCol.Header, Theme_Colors.HeaderBg) : default;
-            if (C.UseIceTheme)
-            {
-                colors.Push(ImGuiCol.HeaderHovered, Theme_Colors.HeaderHovered);
-                colors.Push(ImGuiCol.HeaderActive, Theme_Colors.HeaderActive);
-                colors.Push(ImGuiCol.Button, Theme_Colors.ButtonBg);
-                colors.Push(ImGuiCol.ButtonHovered, Theme_Colors.ButtonHovered);
-                colors.Push(ImGuiCol.ButtonActive, Theme_Colors.ButtonActive);
-                colors.Push(ImGuiCol.WindowBg, Theme_Colors.DarkSlate);
-                colors.Push(ImGuiCol.FrameBg, Theme_Colors.FrameBg);
-                colors.Push(ImGuiCol.FrameBgHovered, Theme_Colors.FrameBgHovered);
-                colors.Push(ImGuiCol.FrameBgActive, Theme_Colors.FrameBgActive);
-                colors.Push(ImGuiCol.CheckMark, Theme_Colors.IceBlue);
-            }
-
-            using var style = C.UseIceTheme ? ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 4.0f) : default;
+            using var theme = Theme_Colors.PushIceTheme();
 
             float spacing = 10f;
             float leftPanelWidth = 200f;

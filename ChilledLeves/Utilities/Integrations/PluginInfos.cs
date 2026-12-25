@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ChillCore.Gui.Panels;
+using System;
 using System.Collections.Generic;
 using System.Text;
 

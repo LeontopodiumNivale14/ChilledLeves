@@ -1,4 +1,5 @@
 ﻿using ChilledLeves.Enums;
+using ChillCore.Gui;
 using ECommons.ExcelServices;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Text;
 
 namespace ChilledLeves.Config_Files;
 
-public partial class Config
+public partial class Config : IIceUiConfig
 {
     public Dictionary<AssignmentType, bool> Assignemnt_Filter { get; set; } = new()
     {

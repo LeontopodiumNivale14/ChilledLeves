@@ -1,3 +1,6 @@
 [submodule "ECommons"]
 	path = ECommons
 	url = https://github.com/NightmareXIV/ECommons.git
+[submodule "ChillCore"]
+	path = ChillCore
+	url = https://github.com/LeontopodiumNivale14/ChillCore.git

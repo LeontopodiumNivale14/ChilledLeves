@@ -1,6 +1,5 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Gui;
-using ChilledLeves.Gui.ImGuiTable;
+using ChillCore.Gui.ImGuiTable;
 using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.LeveSheets;
 using Dalamud.Interface.Colors;

@@ -1,4 +1,4 @@
-﻿using ChilledLeves.Gui;
+﻿using ChillCore.Gui.Settings;
 using ChilledLeves.Utilities;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs.Settings_Info;

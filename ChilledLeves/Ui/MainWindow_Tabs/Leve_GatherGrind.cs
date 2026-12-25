@@ -1,5 +1,4 @@
 ﻿using ChilledLeves.Enums;
-using ChilledLeves.Gui;
 using ChilledLeves.Scheduler;
 using ChilledLeves.Ui.Tables;
 using ChilledLeves.Utilities;
@@ -444,7 +443,11 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
 
             var size = new Vector2(ImGui.GetFrameHeight());
             if (!GameIcons.TryGetScaledIcon(iconId, (int)size.Y, out var texture, grey))
+            {
+                // Icon is still loading, so holding the spot for it
+                ImGui.Dummy(size);
                 return;
+            }
 
             bool clicked = IconOnlyToggleButton(texture, $"jobtoggle_{selectedClass}", size, bgColor, borderColor, borderThickness);
 

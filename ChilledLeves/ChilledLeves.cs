@@ -1,6 +1,7 @@
+using ChillCore;
+using ChillCore.Gui;
 using ChilledLeves.Config_Files;
 using ChilledLeves.Enums;
-using ChilledLeves.Gui;
 using ChilledLeves.IPC;
 using ChilledLeves.Resources;
 using ChilledLeves.Scheduler;
@@ -58,6 +59,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     {
         P = this;
         ECommonsMain.Init(pi, P, ECommons.Module.DalamudReflector, ECommons.Module.ObjectFunctions);
+        ChillCoreMain.Init(pi);
         new ECommons.Schedulers.TickScheduler(Load);
         PictoService = PctService.Initialize(pi);
     }
@@ -75,6 +77,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     {
         EzConfig.Migrate<Config>();
         config = EzConfig.Init<Config>();
+        IceUi.Init(C, C.SaveDebounced);
 
         //IPC's that are used
         taskManager = new();
@@ -120,7 +123,6 @@ public sealed class ChilledLeves : IDalamudPlugin
             SheetInfo.GenerateSheetData();
             RouteLoader.LoadAllRoutes();
             RouteLoader.LoadExternalRoutes(routeSaveLocation);
-            GameIcons.Prewarm();
 
             IceLogging.Info($"Background data load took {timer.ElapsedMilliseconds}ms", "Startup");
         }).ContinueWith(t =>
@@ -200,8 +202,8 @@ public sealed class ChilledLeves : IDalamudPlugin
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= OnDraw);
         Safe(EzConfigExtensions.FlushPendingSave);
-        GameIcons.ClearAll();
         AddonDebugTab.DisposeInstance();
+        Safe(ChillCoreMain.Dispose);
         ECommonsMain.Dispose();
         Safe(TextAdvancedManager.UnlockTA);
         Safe(YesAlreadyManager.Unlock);
@@ -229,8 +231,7 @@ public sealed class ChilledLeves : IDalamudPlugin
         }
         else if (firstArg.ToLower() == "s" || firstArg.ToLower() == "settings")
         {
-            window_Main.IsOpen = true;
-            C.SelectedTab = Enums.WindowSelection.Settings;
+            window_Main.OpenTab(Enums.WindowSelection.Settings);
             return;
         }
         else if (firstArg.ToLower() == "overlay")

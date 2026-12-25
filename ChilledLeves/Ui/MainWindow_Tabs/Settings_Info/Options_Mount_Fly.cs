@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using ChillCore.Gui.Settings;
+using System.Collections.Generic;
 using System.Globalization;
-using ChilledLeves.Gui;
 using ChilledLeves.Utilities;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 

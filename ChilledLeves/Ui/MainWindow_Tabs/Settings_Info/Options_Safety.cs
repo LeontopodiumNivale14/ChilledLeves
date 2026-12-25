@@ -1,4 +1,5 @@
-﻿using Dalamud.Interface.Utility;
+﻿using ChillCore.Gui.Settings;
+using Dalamud.Interface.Utility;
 
 namespace ChilledLeves.Ui.MainWindow_Tabs.Settings_Info;
 
