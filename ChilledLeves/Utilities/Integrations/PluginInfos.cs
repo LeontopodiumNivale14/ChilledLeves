@@ -15,7 +15,8 @@ internal static class PluginRequirements
     [
         new("Artisan", "Artisan", PunishRepo, "Can recieve items that you need to gather for your crafting list.", Optional: true),
 
-        new("vnavmesh", "vnavmesh", VeynRepo, "Pathing for gathering and hub activities."),
+        new("MappingTheRealm", "MappingTheRealm", PunishRepo, "Travels between zones, picks the aetherytes, and moves you around while doing leves."),
+        new("vnavmesh", "vnavmesh", VeynRepo, "Backup for when MappingTheRealm isn't available, and the move buttons in the route editor.", Optional: true),
         new("Stylist", "Stylist", NightmareRepo, "Auto-equips gear from armory/inventory while leveling.", Optional: true),
     ];
 }

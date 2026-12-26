@@ -27,6 +27,7 @@ namespace ChilledLeves.Ui.DebugTabs
                     pluginTask.Tasks.Clear();
                     pluginTask.AbortCurrent();
                 }
+                Task_MappingTheRealm.StopMoving();
             }
 
             if (navTask.IsBusy)

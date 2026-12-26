@@ -70,55 +70,6 @@ namespace ChilledLeves.Scheduler.Tasks
             return true;
         }
 
-        public static void Queue_GatherTravel(GatheringRoute routeInfo)
-        {
-            string tag = "Navmesh: Gather Travel";
-
-            IceLogging.Verbose("I HOPE... we have all the nodes. We're just going to pathfind our way to the closest one", tag);
-            bool correctTerritory = Player.Territory.RowId == routeInfo.TerritoryId;
-
-            void QueueGatherPath()
-            {
-                var node = routeInfo.NodeInfo[0];
-
-                bool optionalFly = C.OptionalFly;
-                bool minFlyDistance = C.Fly_MinDistance < Player.DistanceTo(node.Position);
-
-                if (Utils.CanFly(routeInfo.TerritoryId) && optionalFly && minFlyDistance)
-                {
-                    P.navTask.Enqueue(() => Task_FlyTo(Gather_RandomFanPosition(node, true)), "Flying to destination");
-                    P.navTask.Enqueue(() => Task_GroundTo(Gather_RandomFanPosition(node, false)), "Moving closer to the node");
-                }
-                else
-                {
-                    P.navTask.Enqueue(() => Task_GroundTo(Gather_RandomFanPosition(node, false)), "Moving closer to the node");
-                }
-
-            }
-
-            if (!correctTerritory)
-            {
-                P.navTask.Enqueue(() => TeleportToArea(routeInfo.AetheryteId), "Teleporting to aethernet");
-                QueueGatherPath();
-            }
-            if (correctTerritory)
-            {
-                bool travelNeeded = true;
-
-                foreach (var node in routeInfo.NodeInfo)
-                {
-                    if (Player.DistanceTo(node.Position) < 5)
-                    {
-                        IceLogging.Verbose("We're already close enough to a gathering node already! Going to start it next", tag);
-                        travelNeeded = false;
-                        break;
-                    }
-                }
-                if (travelNeeded)
-                    QueueGatherPath();
-            }
-        }
-
         private static (uint baseId, bool flyingRequired) LastNode = (0, false);
 
         public static void Gathering_TravelToNode(GatheringNode node)
@@ -243,6 +194,16 @@ namespace ChilledLeves.Scheduler.Tasks
 
             IceLogging.Verbose("- - - Starting Teleport Check - - -", tag);
 
+            if (Task_MappingTheRealm.CanTravelToZone(vendorInfo.TerritoryId))
+            {
+                IceLogging.Debug($"Letting MappingTheRealm take us to {vendorInfo.Name} in zone {vendorInfo.TerritoryId}", tag);
+                Task_MappingTheRealm.StopRoute();
+                P.navTask.Enqueue(() => Task_MappingTheRealm.Task_TravelToVendor(vendorInfo), $"Traveling to {vendorInfo.Name}");
+                return true;
+            }
+
+            // - - - Everything below is the old way, for when MappingTheRealm isn't loaded or couldn't get us there - - - //
+
             var territoryId = Player.Territory.RowId;
             var vendorAetheryte = vendorInfo.Aetheryte;
 
@@ -259,6 +220,15 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else
             {
+                // Comparing the city routes needs navmesh's paths
+                if (!P.navmesh.Installed)
+                {
+                    IceLogging.Error($"Can't get to {vendorInfo.Name}: MappingTheRealm isn't available for this trip, and vnavmesh isn't enabled", tag);
+                    Svc.Chat.PrintError($"[ChilledLeves] Couldn't travel to {vendorInfo.Name}. Enable MappingTheRealm or vnavmesh and try again.");
+                    SchedulerMain.DisablePlugin();
+                    return true;
+                }
+
                 if (vendorInfo.TerritoryId == territoryId)
                 {
                     IceLogging.Info("Nice and simple. We just need to check to see how to travel to our npc", tag);
@@ -829,6 +799,8 @@ namespace ChilledLeves.Scheduler.Tasks
 
                     if (aethernet != null && Player.DistanceTo(aethernet) <= 11)
                     {
+                        Task_MappingTheRealm.StopRoute();
+
                         if (Player.Mounted || Player.IsJumping)
                         {
                             Utils.Dismount();
@@ -853,9 +825,12 @@ namespace ChilledLeves.Scheduler.Tasks
                                 IceLogging.Debug($"{Player.DistanceTo(aethernet)} <= {interactDistance}", tag);
                             }
                         }
-                        if (!P.navmesh.IsRunning() && !Player.IsBusy)
+                        if (aethernet != null && !Player.IsBusy)
                         {
-                            P.navmesh.PathfindAndMoveCloseTo(aethernet.Position, false, interactDistance);
+                            if (Task_MappingTheRealm.UseMappingTheRealm)
+                                Task_MappingTheRealm.MoveNear(aethernet.Position, interactDistance, false, tag);
+                            else if (P.navmesh.Installed && !P.navmesh.IsRunning())
+                                P.navmesh.PathfindAndMoveCloseTo(aethernet.Position, false, interactDistance);
                         }
                     }
                 }
@@ -901,6 +876,12 @@ namespace ChilledLeves.Scheduler.Tasks
 
         public static bool Task_GroundToAetheryte(Vector3 pos, Vector3 aetheryte, bool waitForBusy = true, float distance = 2.0f)
         {
+            if (Task_MappingTheRealm.UseMappingTheRealm)
+                return Task_MappingTheRealm.MoveNear(aetheryte, distance, false, "MappingTheRealm: Move Near");
+
+            // MappingTheRealm got unloaded mid-route: forget that route and let navmesh take over
+            Task_MappingTheRealm.StopRoute();
+
             const string tag = "Navmesh: Ground Move";
 
             if (!P.navmesh.Installed)
@@ -957,6 +938,12 @@ namespace ChilledLeves.Scheduler.Tasks
         }
         public static bool Task_GroundTo(Vector3 pos, bool waitForBusy = true, float distance = 2.0f, bool stayMounted = false)
         {
+            if (Task_MappingTheRealm.UseMappingTheRealm)
+                return Task_MappingTheRealm.MoveTo(pos, false, waitForBusy, distance);
+
+            // MappingTheRealm got unloaded mid-route: forget that route and let navmesh take over
+            Task_MappingTheRealm.StopRoute();
+
             const string tag = "Navmesh: Ground -> Destination";
             Vector2 v2Pos = new(pos.X, pos.Z);
 
@@ -1036,6 +1023,12 @@ namespace ChilledLeves.Scheduler.Tasks
         }
         public static bool Task_FlyTo(Vector3 pos, bool waitForBusy = true, float distance = 2.0f, bool stayMounted = false)
         {
+            if (Task_MappingTheRealm.UseMappingTheRealm)
+                return Task_MappingTheRealm.FlyTo(pos, waitForBusy, distance, stayMounted);
+
+            // MappingTheRealm got unloaded mid-route: forget that route and let navmesh take over
+            Task_MappingTheRealm.StopRoute();
+
             bool isFlying = Svc.Condition[ConditionFlag.InFlight];
             bool mounted = Player.Mounted;
 
@@ -1130,6 +1123,12 @@ namespace ChilledLeves.Scheduler.Tasks
         }
         public static bool Task_SwimTo(Vector3 pos, bool waitForBusy = true, float distance = 2.0f, bool stayMounted = false)
         {
+            if (Task_MappingTheRealm.UseMappingTheRealm)
+                return Task_MappingTheRealm.MoveTo(pos, true, waitForBusy, distance);
+
+            // MappingTheRealm got unloaded mid-route: forget that route and let navmesh take over
+            Task_MappingTheRealm.StopRoute();
+
             const string tag = "Navmesh: Ground -> Destination";
             Vector2 v2Pos = new(pos.X, pos.Z);
 
@@ -1209,6 +1208,12 @@ namespace ChilledLeves.Scheduler.Tasks
         }
         public static bool Task_MoveCloser(Vector3 pos)
         {
+            if (Task_MappingTheRealm.UseMappingTheRealm)
+                return Task_MappingTheRealm.MoveNear(pos, 3.4f, true, "MappingTheRealm: Move Closer Check");
+
+            // MappingTheRealm got unloaded mid-route: forget that route and let navmesh take over
+            Task_MappingTheRealm.StopRoute();
+
             string tag = "Task: Move Closer Check";
             var currentDistance = Player.DistanceTo(pos);
 

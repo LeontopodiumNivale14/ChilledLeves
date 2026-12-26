@@ -53,6 +53,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     P.taskManager.Enqueue(() => Task_Travel.Aethernet_GatheringTravel(routeInfo), "Traveling for gathering leve");
                     P.taskManager.Enqueue(() => Task_Spiritbond.Enqueue(), "Checking for spiritbond");
                     P.taskManager.Enqueue(() => JobSwap(), "Checking for job Change");
+                    P.taskManager.Enqueue(() => CheckSearchBuff(), "Checking for search buff");
                     P.taskManager.Enqueue(() => Initiate_GatheringLeve(), "Initiating Gathering Leve");
                 }
                 else
@@ -99,52 +100,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
         private static GatheringNode goalPosition = null;
 
-        private static bool Initial_GatherTravel(GatheringRoute routeInfo)
-        {
-            string tag = "Gather: Start Travel";
-
-            var navtask = P.navTask;
-            bool correctTerritory = Player.Territory.RowId == routeInfo.TerritoryId;
-
-            if (!navtask.IsBusy)
-            { 
-                if (correctTerritory)
-                {
-                    var closestNode = routeInfo.NodeInfo.OrderBy(x => Player.DistanceTo(x.Position)).FirstOrDefault();
-                    if (Player.DistanceTo(closestNode.Position) < 5)
-                    {
-                        IceLogging.Verbose($"We're close to the gathering node. So we're going to continue on", tag);
-                        IceLogging.Verbose($"Distance to node: {Player.DistanceTo(closestNode.Position):N2}", tag);
-                        return true;
-                    }
-                    else
-                    {
-                        IceLogging.Verbose($"We need to move closer to a node. Currently... our closest node is {Player.DistanceTo(closestNode.Position):N2}", tag);
-                        Task_Navmesh.Queue_GatherTravel(routeInfo);
-                    }
-                }
-                else
-                {
-                    IceLogging.Verbose("We're not in the area, but we still need to travel. So gonna queue up navmesh", tag);
-                    Task_Navmesh.Queue_GatherTravel(routeInfo);
-                }
-            }
-            else
-            {
-                if (EzThrottler.Throttle("Travel: Gather", 1000))
-                    IceLogging.Verbose("We are currently busy nav-tasking. Waiting for us to be done. . . ", tag);
-
-                if (correctTerritory)
-                {
-                    var closestNode = routeInfo.NodeInfo.OrderBy(x => Player.DistanceTo(x.Position)).FirstOrDefault();
-                    
-                }
-            }
-
-            return false;
-        }
-
-        private static bool JobSwap()
+        public static bool JobSwap()
         {
             string tag = "Gather: Job Swap";
 
@@ -171,6 +127,29 @@ namespace ChilledLeves.Scheduler.Tasks
                 }
                 return true;
             }
+        }
+        private static unsafe bool CheckSearchBuff()
+        {
+            string tag = "Search buff";
+
+            var job = Player.Job;
+            var nodeSearch = Gather_Util.gathActionDict[Gather_Enums.Prospect];
+
+            if (Utils.HasStatusId(nodeSearch.StatusId))
+            {
+                return true;
+            }
+            else
+            {
+                if (EzThrottler.Throttle("Applying status"))
+                {
+                    IceLogging.Verbose("Applying search buff", tag);
+                    ActionManager.Instance()->UseAction(ActionType.Action, nodeSearch.ClassAction[job].ActionId);
+                }
+            }
+
+
+            return false;
         }
         private static bool StylistEquip()
         {
@@ -416,8 +395,7 @@ namespace ChilledLeves.Scheduler.Tasks
             if (P.navTask.IsBusy)
                 P.navTask.Abort();
 
-            if (P.navmesh.IsRunning())
-                P.navmesh.Stop();
+            Task_MappingTheRealm.StopMoving();
 
             if (GenericHelpers.TryGetAddonMaster<SelectYesno>(out var selectYesNo) && selectYesNo.IsAddonReady)
             {

@@ -39,6 +39,10 @@ namespace ChilledLeves.Enums
         Meticulous = 106,
         Collect = 107,
 
+        // Sneak + Find Gathering Nodes
+        Sneak = 200,
+        Prospect = 201,
+
         Unknown = 1000,
     }
 }

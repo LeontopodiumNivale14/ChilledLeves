@@ -20,6 +20,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 if (Player.DistanceTo(vendorInfo.Npc_Location) < 7)
                 {
                     IceLogging.Verbose("We're close enough to the interact zone we don't need to queue up anything. Continuing to grab leve", tag);
+                    Task_MappingTheRealm.ZoneTravelGaveUpOn = 0;
                     Leve_Helper.State = Leve_Helper.SelectedMode switch
                     {
                         ModeSelection.Standard => LeveState.Grab_StandardLeve,
@@ -56,6 +57,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 if (Player.DistanceTo(vendorInfo.Npc_Location) < 7)
                 {
                     IceLogging.Verbose("We're close enough to the interact zone we don't need to queue up anything. Continuing to grab leve", tag);
+                    Task_MappingTheRealm.ZoneTravelGaveUpOn = 0;
                     Leve_Helper.State = LeveState.Turnin_Leve;
                     IceLogging.Info($"Exiting to grab our leves with the following mode: {Leve_Helper.State}", tag);
                     return true;
@@ -105,6 +107,8 @@ namespace ChilledLeves.Scheduler.Tasks
                 bool correctTerritory = Player.Territory.RowId == routeInfo.TerritoryId;
                 if (correctTerritory)
                 {
+                    Task_MappingTheRealm.ZoneTravelGaveUpOn = 0;
+
                     var closestNode = routeInfo.NodeInfo.OrderBy(x => Player.DistanceTo(x.Position)).FirstOrDefault();
                     if (Player.DistanceTo(closestNode.Position) < 5)
                     {
@@ -117,6 +121,23 @@ namespace ChilledLeves.Scheduler.Tasks
                         IceLogging.Verbose("We need to travel to a node still, queueing that up", tag);
                         QueueGatherPath();
                     }
+                }
+                else if (Task_MappingTheRealm.CanTravelToZone(routeInfo.TerritoryId))
+                {
+                    // Only gets us into the zone, then we path to the node from wherever we ended up
+                    var headFor = routeInfo.NodeInfo[0].Position;
+
+                    IceLogging.Debug($"Letting MappingTheRealm take us to zone {routeInfo.TerritoryId}", tag);
+                    Task_MappingTheRealm.StopRoute();
+                    navTask.Enqueue(() => Task_MappingTheRealm.Task_TravelToZone(routeInfo.TerritoryId, headFor), $"Traveling to zone {routeInfo.TerritoryId}");
+                    navTask.Enqueue(() =>
+                    {
+                        // Not there means MappingTheRealm gave up, and the next pass uses the old steps
+                        if (Player.Territory.RowId == routeInfo.TerritoryId)
+                            QueueGatherPath();
+
+                        return true;
+                    }, "Queueing up the path to the node");
                 }
                 else
                 {

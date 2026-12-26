@@ -6,6 +6,7 @@ using ChilledLeves.IPC;
 using ChilledLeves.Resources;
 using ChilledLeves.Scheduler;
 using ChilledLeves.Scheduler.Handlers;
+using ChilledLeves.Scheduler.Tasks;
 using ChilledLeves.Ui.DebugTabs;
 using ChilledLeves.Ui.Windows;
 using ChilledLeves.Ui.Windows.MainWindow;
@@ -46,6 +47,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     // Internal IPC's that I use for... well plugins. 
     internal LifestreamIPC lifestream;
     internal NavmeshIPC navmesh;
+    internal MappingTheRealmIPC mappingTheRealm;
     internal PandoraIPC pandora;
     internal ArtisanIPC artisan;
     internal GatherChill gatherChill;
@@ -85,6 +87,7 @@ public sealed class ChilledLeves : IDalamudPlugin
 
         lifestream = new();
         navmesh = new();
+        mappingTheRealm = new();
         pandora = new();
         artisan = new();
         gatherChill = new();
@@ -199,6 +202,7 @@ public sealed class ChilledLeves : IDalamudPlugin
     {
         disposed = true;
         Safe(() => Svc.Framework.Update -= Tick);
+        Safe(Task_MappingTheRealm.StopRoute);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= OnDraw);
         Safe(EzConfigExtensions.FlushPendingSave);

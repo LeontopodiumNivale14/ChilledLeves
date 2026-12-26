@@ -27,6 +27,7 @@ namespace ChilledLeves.Scheduler.Tasks
                     P.taskManager.EnqueueMulti
                     (
                         new(() => Task_Travel.AethernetTask_Grab(vendorInfo), "Traveling to vendor NPC"),
+                        new(() => Task_GatherLeve.JobSwap(), "Checking for job Change"),
                         new(() => OpenLeveWindow(vendorInfo, firstVendor), "Opening Leve Menu"),
                         new(() => GrabLeve(), "Grabbing the leve from the vendor"),
                         new(() => CheckOtherLeves(), "Checking for multi leve grab"),
@@ -55,6 +56,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 P.taskManager.EnqueueMulti
                 (
                     new(() => Task_Travel.AethernetTask_Grab(vendorInfo), "Gather Grind: Traveling to vendor NPC"),
+                    new(() => Task_GatherLeve.JobSwap(), "Checking for job Change"),
                     new(() => OpenLeveWindow(vendorInfo, arrVendor), "Gather Grind: Opening Leve Menu"),
                     new(() => Grab_ARRLeve(), "Gather Grind: Grab Leve from Vendor"),
                     new(() => CheckOtherLeves(), "Gather Grind: Check Other Leves"),

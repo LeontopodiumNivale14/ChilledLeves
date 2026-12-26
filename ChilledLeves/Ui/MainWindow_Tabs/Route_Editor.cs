@@ -231,12 +231,12 @@ namespace ChilledLeves.Ui.MainWindow_Tabs
                     ImGui.SameLine();
                     if (ImGuiEx.IconButton(FontAwesomeIcon.Square, $"{leveName}_Stop"))
                     {
-                        if (P.navmesh.IsRunning())
-                            P.navmesh.Stop();
+                        P.navTask.Abort();
+                        Task_MappingTheRealm.StopMoving();
                     }
                     if (ImGui.IsItemHovered())
                     {
-                        ImGui.SetTooltip("Stop SmartNav");
+                        ImGui.SetTooltip("Stop moving");
                     }
 
                     ImGui.SameLine();

@@ -15,11 +15,12 @@ namespace ChilledLeves.Scheduler
 
             Leve_Helper.State = LeveState.Idle;
 
-            P.navmesh.Stop();
             P.taskManager.Tasks.Clear();
             P.navTask.Tasks.Clear();
             P.taskManager.Abort();
             P.navTask.Abort();
+            Task_MappingTheRealm.StopMoving();
+            Task_MappingTheRealm.ZoneTravelGaveUpOn = 0;
         }
 
         internal static void Tick()
