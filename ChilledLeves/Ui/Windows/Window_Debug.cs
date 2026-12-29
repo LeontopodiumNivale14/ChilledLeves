@@ -1,4 +1,5 @@
 ﻿using ChilledLeves.Ui.DebugTabs;
+using ChilledLeves.Ui.MainWindow_Tabs.Route_Info;
 using Dalamud.Interface.Utility.Raii;
 using System.Collections.Generic;
 
@@ -32,7 +33,7 @@ namespace ChilledLeves.Ui.Windows
             ["Table: Raw Info"] = () => Table_RawInfo.Draw(),
 
             ["Ui: Player Info"] = () => Ui_PlayerInfo.Draw(),
-            ["Ui: Gathering Route"] = () => Ui_GatherEditor.Draw(),
+            ["Ui: Gathering Route"] = () => Node_Editor.Draw(),
             ["UI: Gathering Actions"] = () => Ui_GatheringActions.Draw(),
             ["Ui: Deep Dungeon?"] = () => Ui_DeepDungeonTeset.Draw(),
             ["Ui: Select String"] = () => Ui_SelectString.Draw(),

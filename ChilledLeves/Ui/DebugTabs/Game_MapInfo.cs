@@ -31,7 +31,7 @@ namespace ChilledLeves.Ui.DebugTabs
                 ImGui.SameLine();
                 if (ImGui.Button($"{marker.WorldPosition.X:N2}, {marker.WorldPosition.Y:N2}, {marker.WorldPosition.Z:N2}"))
                 {
-                    P.navmesh.PathfindAndMoveTo(marker.WorldPosition, true);
+                    Scheduler.Tasks.Task_MappingTheRealm.MoveOnce(marker.WorldPosition, true);
                 }
             }
 

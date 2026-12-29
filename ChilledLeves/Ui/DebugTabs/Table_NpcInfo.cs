@@ -103,7 +103,7 @@ namespace ChilledLeves.Ui.DebugTabs
                         if (ImGuiEx.IconButton(FontAwesomeIcon.Running, $"Travel {entry.Key}"))
                         {
                             selectedNpc = entry.Key;
-                            P.navmesh.PathfindAndMoveTo(entry.Value.Npc_InteractZone, false);
+                            Scheduler.Tasks.Task_MappingTheRealm.MoveOnce(entry.Value.Npc_InteractZone, false);
                         }
                     }
 

@@ -2,7 +2,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0">
 
   <PropertyGroup>
-    <Version>1.0.2.8</Version>
+    <Version>1.0.2.9</Version>
     <Description>Bringing in automating the leve process, one leve at a time.</Description>
     <PackageProjectUrl>https://github.com/goatcorp/ChilledLeves</PackageProjectUrl>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
@@ -27,6 +27,7 @@
 
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\Gather_Routes\**\*" />
+		<EmbeddedResource Include="Resources\Gather_Nodes\**\*" />
 	</ItemGroup>
 	
   <ItemGroup>
@@ -36,9 +37,10 @@
 	
   <ItemGroup>
     <Folder Include="Resources\Gather_Routes\" />
+    <Folder Include="Resources\Gather_Nodes\" />
   </ItemGroup>
 	
   <ItemGroup>
-    <PackageReference Include="Pictomancy" Version="1.0.3" />
+    <PackageReference Include="Pictomancy" Version="1.0.10" />
   </ItemGroup>
 </Project>

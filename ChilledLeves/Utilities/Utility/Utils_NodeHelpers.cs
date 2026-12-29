@@ -7,7 +7,7 @@ public static partial class Utils
 {
     private static readonly Random _random = new Random();
 
-    public static Vector3 GetRandomFlightPosition(this GatheringNode nodeLocation, Vector3 playerPosition, float sectionSize = 15f)
+    public static Vector3 GetRandomFlightPosition(this NodeLocation nodeLocation, Vector3 playerPosition, float sectionSize = 15f)
     {
         Vector3 nodePos = nodeLocation.Position;
         float angleToPlayer = CalculateAngleToPlayer(nodePos, playerPosition);
@@ -24,8 +24,11 @@ public static partial class Utils
         return CalculateFanPosition(nodePos, selectedAngle, selectedDistance, nodeLocation.Flight_FanInfo.Fan_Height);
     }
 
-    public static Vector3 GetRandomGatherPosition(this GatheringNode nodeLocation, Vector3 playerPosition, float sectionSize = 15f)
+    public static Vector3 GetRandomGatherPosition(this NodeLocation nodeLocation, Vector3 playerPosition, float sectionSize = 15f)
     {
+        if (nodeLocation.TryGetWalkingSpot(playerPosition, out var spot))
+            return spot;
+
         Vector3 nodePos = nodeLocation.Position;
         float angleToPlayer = CalculateAngleToPlayer(nodePos, playerPosition);
 
@@ -39,6 +42,19 @@ public static partial class Utils
         float selectedDistance = _random.NextFloat(nodeLocation.Gathering_FanInfo.Fan_DistanceMin, nodeLocation.Gathering_FanInfo.Fan_DistanceMax);
 
         return CalculateFanPosition(nodePos, selectedAngle, selectedDistance, nodeLocation.Gathering_FanInfo.Fan_Height);
+    }
+
+    /// <summary>
+    /// The closest hand picked standing spot, for nodes that use those instead of their gathering fan.
+    /// </summary>
+    public static bool TryGetWalkingSpot(this NodeLocation nodeLocation, Vector3 playerPosition, out Vector3 spot)
+    {
+        spot = default;
+        if (!nodeLocation.UseSpecificWalkingSpots || nodeLocation.WalkablePositions is not { Count: > 0 } spots)
+            return false;
+
+        spot = spots.MinBy(x => Vector3.DistanceSquared(x, playerPosition));
+        return true;
     }
 
     #region Helper Methods

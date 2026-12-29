@@ -28,10 +28,82 @@ internal static class Task_MappingTheRealm
 
     private const int MaxZoneFailures = 3;
 
+    private static CancellationTokenSource? singleMoveCancel;
+    private const int MaxMoveOnceTries = 4;
+
     /// <summary>
     /// Zone MappingTheRealm couldn't get us to, so the old teleport steps are used for it instead. 0 when there isn't one.
     /// </summary>
     public static uint ZoneTravelGaveUpOn { get; set; }
+
+    /// <summary>
+    /// One-off move for buttons, outside of the task managers. Replaces whatever move was started this way before.<br></br>
+    /// Uses MappingTheRealm, or navmesh when it isn't loaded.
+    /// </summary>
+    public static void MoveOnce(Vector3 pos, bool fly)
+    {
+        StopRoute();
+
+        if (UseMappingTheRealm)
+        {
+            P.navmesh.Stop();
+            singleMoveCancel = new();
+            var token = singleMoveCancel.Token;
+            _ = Svc.Framework.Run(() => MoveOnceAsync(pos, fly, token));
+        }
+        else if (P.navmesh.Installed)
+            P.navmesh.PathfindAndMoveTo(pos, fly);
+        else
+            Svc.Chat.PrintError("[ChilledLeves] Moving needs MappingTheRealm or vnavmesh, and neither is enabled.");
+    }
+
+    private static async Task MoveOnceAsync(Vector3 pos, bool fly, CancellationToken token)
+    {
+        const string tag = "MappingTheRealm: Move Once";
+        var askedFor = pos;
+        try
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                // A route that just ended takes a moment to wind down, and MappingTheRealm refuses a new one until then
+                for (int tick = 0; tick < 120 && P.mappingTheRealm.IsPathing(); tick++)
+                    await Svc.Framework.DelayTicks(1, token);
+
+                if (attempt == 1 && fly && !Svc.Condition[ConditionFlag.Diving])
+                    pos = LandingSpot(pos);
+
+                var startedAt = Player.Position;
+                IceLogging.Debug($"{(fly ? "Flying" : "Walking")} to {pos:N2}", tag);
+                try
+                {
+                    await P.mappingTheRealm.MoveToAsync(pos, fly, token);
+                    break;
+                }
+                // Over water the ground is the lake bed, which it might not be able to swim down to. Try the height we were asked for.
+                catch (InvalidOperationException ex) when (pos != askedFor && Vector3.Distance(startedAt, Player.Position) <= 1f)
+                {
+                    IceLogging.Warning($"No route to the ground at {pos:N2}, trying {askedFor:N2} instead: {ex.Message}", tag);
+                    pos = askedFor;
+                }
+                // A missed jump or drop ends the whole route, but a new one from where we ended up usually works.
+                // If we didn't get anywhere, trying again won't help.
+                catch (InvalidOperationException ex) when (attempt < MaxMoveOnceTries && Vector3.Distance(startedAt, Player.Position) > 1f)
+                {
+                    IceLogging.Warning($"Route ended early, continuing from here (try {attempt} of {MaxMoveOnceTries}): {ex.Message}", tag);
+                }
+            }
+
+            IceLogging.Debug("Arrived", tag);
+        }
+        catch (OperationCanceledException)
+        {
+            IceLogging.Debug("Cancelled", tag);
+        }
+        catch (Exception ex)
+        {
+            IceLogging.Error($"Couldn't move to {pos:N2}: {ex}", tag);
+        }
+    }
 
     // Fans sit at the node's height, which can be a good bit above the ground.
     // MappingTheRealm won't fly anywhere that's more than 0.5 from ground it can land on, so aim for the ground itself.
@@ -54,6 +126,9 @@ internal static class Task_MappingTheRealm
         flightArrived = false;
         mountGiveUpAt = 0;
         cancel?.Cancel();
+
+        singleMoveCancel?.Cancel();
+        singleMoveCancel = null;
     }
 
     /// <summary>Stops whatever is moving us, MappingTheRealm or navmesh. Safe to call when either isn't loaded.</summary>
@@ -215,7 +290,10 @@ internal static class Task_MappingTheRealm
                 return false;
             }
 
-            var target = Svc.Condition[ConditionFlag.Diving] || !P.mappingTheRealm.IsReady() ? pos : LandingSpot(pos);
+            // Over water the ground is the lake bed, which it might not be able to swim down to.
+            // So after a failed route, every other try keeps the fan's own height.
+            bool keepHeight = Svc.Condition[ConditionFlag.Diving] || !P.mappingTheRealm.IsReady() || routeFailures % 2 == 1;
+            var target = keepHeight ? pos : LandingSpot(pos);
             if (StartRoute(target, tag, token => P.mappingTheRealm.MoveToAsync(target, true, token)))
                 DestinationLogs.Log(target);
 

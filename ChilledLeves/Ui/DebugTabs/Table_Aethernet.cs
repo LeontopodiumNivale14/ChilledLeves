@@ -72,7 +72,7 @@ namespace ChilledLeves.Ui.DebugTabs
                             {
                                 if (ImGui.Button("Move to"))
                                 {
-                                    P.navmesh.PathfindAndMoveTo(entry.Value.MoveTo, false);
+                                    Scheduler.Tasks.Task_MappingTheRealm.MoveOnce(entry.Value.MoveTo, false);
                                 }
                             }
 

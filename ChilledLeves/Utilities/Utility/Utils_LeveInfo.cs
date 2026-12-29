@@ -226,7 +226,7 @@ public static partial class Utils
             if (sheetInfo.JobAssignmentType is Enums.AssignmentType.Miner or Enums.AssignmentType.Botanist)
             {
                 var route = RouteLoader.GetRoute(leveId);
-                unsupported = route.NodeInfo.Count == 0 || route.AetheryteId == 0;
+                unsupported = !RouteLoader.HasNodes(route) || route.AetheryteId == 0;
             }
         }
         else

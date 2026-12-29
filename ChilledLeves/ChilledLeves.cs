@@ -8,6 +8,7 @@ using ChilledLeves.Scheduler;
 using ChilledLeves.Scheduler.Handlers;
 using ChilledLeves.Scheduler.Tasks;
 using ChilledLeves.Ui.DebugTabs;
+using ChilledLeves.Ui.MainWindow_Tabs.Route_Info;
 using ChilledLeves.Ui.Windows;
 using ChilledLeves.Ui.Windows.MainWindow;
 using ChilledLeves.Utilities;
@@ -117,15 +118,17 @@ public sealed class ChilledLeves : IDalamudPlugin
 
         // There's a lot of loading shit that doesn't need to be done immediately (Mainly sheets + route stuff)
         // So going to grab the config for these, load it all up post thread (and async) so you don't get a 3 second hitch with updating
+        Config_Migrate.FindNodeFolder();
         var routeSaveLocation = C.RouteSaveLocation;
+        var nodeSaveLocation = C.NodeSaveLocation;
+        var loadSavedNodes = C.LoadSavedNodes;
         var timer = Stopwatch.StartNew();
 
         _ = Task.Run(() =>
         {
             ExcelHelper.Init();
             SheetInfo.GenerateSheetData();
-            RouteLoader.LoadAllRoutes();
-            RouteLoader.LoadExternalRoutes(routeSaveLocation);
+            RouteLoader.LoadEverything(routeSaveLocation, nodeSaveLocation, loadSavedNodes);
 
             IceLogging.Info($"Background data load took {timer.ElapsedMilliseconds}ms", "Startup");
         }).ContinueWith(t =>
@@ -185,6 +188,9 @@ public sealed class ChilledLeves : IDalamudPlugin
                 Utils.OnLeveDataReady(Player.CID);
 
             SchedulerMain.Tick();
+
+            if (Player.Available)
+                NodeRecorder.Tick();
         }
         Pandora_Handler.Tick();
         TextAdvancedManager.Tick();
@@ -203,6 +209,8 @@ public sealed class ChilledLeves : IDalamudPlugin
         disposed = true;
         Safe(() => Svc.Framework.Update -= Tick);
         Safe(Task_MappingTheRealm.StopRoute);
+        if (DataReady)
+            Safe(Route_Details.SaveOnUnload);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw);
         Safe(() => Svc.PluginInterface.UiBuilder.Draw -= OnDraw);
         Safe(EzConfigExtensions.FlushPendingSave);

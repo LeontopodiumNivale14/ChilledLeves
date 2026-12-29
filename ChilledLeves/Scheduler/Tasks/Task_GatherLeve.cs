@@ -4,9 +4,7 @@ using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
 using ChilledLeves.Utilities.GatheringHelper;
 using ChilledLeves.Utilities.LeveSheets;
-using ChilledLeves.Utilities.LogInfo;
 using Dalamud.Game.ClientState.Conditions;
-using ECommons.ExcelServices;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -30,12 +28,13 @@ namespace ChilledLeves.Scheduler.Tasks
             IceLogging.Verbose("Checking to see if we need to travel to the leve area", tag);
             if (RouteLoader.Leve_Routes.TryGetValue(currentLeve, out var routeInfo))
             {
-                if (routeInfo.NodeInfo.Count > 0)
+                var nodes = RouteLoader.GetNodes(routeInfo);
+                if (nodes.Count > 0)
                 {
                     bool correctTerritory = Player.Territory.RowId == routeInfo.TerritoryId;
                     if (correctTerritory)
                     {
-                        foreach (var node in routeInfo.NodeInfo)
+                        foreach (var node in nodes)
                         {
                             if (Player.DistanceTo(node.Position) < 5)
                             {
@@ -98,8 +97,6 @@ namespace ChilledLeves.Scheduler.Tasks
             P.taskManager.Enqueue(() => CheckRules(leveInfo, routeInfo), "Checking rules for node filtering");
         }
 
-        private static GatheringNode goalPosition = null;
-
         public static bool JobSwap()
         {
             string tag = "Gather: Job Swap";
@@ -135,7 +132,7 @@ namespace ChilledLeves.Scheduler.Tasks
             var job = Player.Job;
             var nodeSearch = Gather_Util.gathActionDict[Gather_Enums.Prospect];
 
-            if (Utils.HasStatusId(nodeSearch.StatusId))
+            if (Utils.HasStatusId(nodeSearch.StatusId) || Utils.HasStatusId(nodeSearch.StatusId2))
             {
                 return true;
             }
@@ -179,6 +176,7 @@ namespace ChilledLeves.Scheduler.Tasks
             {
                 IceLogging.Verbose("We've successfully launched into a gathering mission. Time for that bread!", tag);
                 CheckedNodes.Clear();
+                EmptySpots.Clear();
                 P.taskManager.EnqueueDelay(2000);
                 Leve_Helper.State = LeveState.GatherLeve_Execute;
                 return true;
@@ -224,6 +222,8 @@ namespace ChilledLeves.Scheduler.Tasks
         }
 
         public static List<uint> CheckedNodes = new();
+        // Recorded spots we've stood at that had no node on them, so we don't keep going back to them
+        private static readonly HashSet<Vector3> EmptySpots = new();
 
         private static bool CheckRules(SheetInfo.LeveEntry leveInfo, GatheringRoute routeInfo)
         {
@@ -262,7 +262,8 @@ namespace ChilledLeves.Scheduler.Tasks
             }
             else if (!navTask.IsBusy)
             {
-                var nodeClosest = routeInfo.NodeInfo
+                var nodes = RouteLoader.GetNodes(routeInfo);
+                var nodeClosest = nodes
                     .Where(x => Player.DistanceTo(x.Position) < 3.4f)
                     .Where(x => IsTargetable(x))
                     .FirstOrDefault();
@@ -293,7 +294,10 @@ namespace ChilledLeves.Scheduler.Tasks
                     if (validNode != null)
                     {
                         IceLogging.Verbose("We found a node that is within range and that we are able to gather at, so we're going to pathfind and gather there", tag);
-                        var nodeInfo = routeInfo.NodeInfo.Where(x => x.BaseId == validNode.BaseId).FirstOrDefault();
+                        // Could be recorded in more than one spot, so take the one it's standing on
+                        var nodeInfo = nodes.Where(x => x.BaseId == validNode.BaseId)
+                            .OrderBy(x => Vector3.DistanceSquared(x.Position, validNode.Position))
+                            .FirstOrDefault();
                         if (nodeInfo != null)
                         {
                             IceLogging.Verbose("We found the node info in our route storage, traveling to it now", tag);
@@ -312,9 +316,17 @@ namespace ChilledLeves.Scheduler.Tasks
                     {
                         UpdateNodeList(leveInfo, routeInfo);
 
-                        var closestNode = routeInfo.NodeInfo
-                            .Where(x => !CheckedNodes.Contains(x.BaseId))
-                            .FirstOrDefault();
+                        var notChecked = nodes.Where(x => !CheckedNodes.Contains(x.BaseId)).ToList();
+
+                        // We're standing right on it and there's nothing here. Procurance nodes come back, so those only move on
+                        // when the node has another spot it could be at.
+                        foreach (var node in notChecked.Where(x => Player.DistanceTo(x.Position) < 5))
+                        {
+                            if (leveInfo.GatheringRule is not GatheringRule.Procurance || nodes.Count(x => x.BaseId == node.BaseId) > 1)
+                                EmptySpots.Add(node.Position);
+                        }
+
+                        var closestNode = notChecked.FirstOrDefault(x => !EmptySpots.Contains(x.Position));
 
                         IceLogging.Verbose("We are within a spot where there's not really a close node to us, so we're going to the closest one", tag);
                         if (closestNode != null)
@@ -327,11 +339,12 @@ namespace ChilledLeves.Scheduler.Tasks
                             if (EzThrottler.Throttle("Error: No node found"))
                             {
                                 IceLogging.Verbose("No node was able to be grabbed that wasn't already checked off... something went wrong.", tag);
-                                IceLogging.Verbose($"Current checked node count: {CheckedNodes.Count()} | Node Count: {routeInfo.NodeInfo.Count()}", tag);
+                                IceLogging.Verbose($"Current checked node count: {CheckedNodes.Count()} | Node Count: {nodes.Count}", tag);
                                 IceLogging.Verbose($"Leve: {Leve_Helper.LeveToGrab}", tag);
 
                                 IceLogging.Verbose("As a safety precaution, we're going to clear the list and let it re-attempt it", tag);
                                 CheckedNodes.Clear();
+                                EmptySpots.Clear();
                             }
                         }
                     }
@@ -361,10 +374,10 @@ namespace ChilledLeves.Scheduler.Tasks
                 CheckedNodes.Add(node.BaseId);
             }
         }
-        private static bool IsTargetable(GatheringNode node)
+        private static bool IsTargetable(RouteNode node)
         {
             var selectedNode = Svc.Objects.Where(x => x.BaseId == node.BaseId)
-                .Where(x => x.Position == node.Position)
+                .Where(x => RouteLoader.SamePosition(x.Position, node.Position))
                 .FirstOrDefault();
 
             return selectedNode != null && selectedNode.IsTargetable;

@@ -1,5 +1,6 @@
 ﻿using ChilledLeves.Resources;
 using ChilledLeves.Utilities;
+using ChilledLeves.Utilities.GatheringHelper;
 using ChilledLeves.Utilities.LogInfo;
 using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
@@ -17,7 +18,7 @@ namespace ChilledLeves.Scheduler.Handlers;
 // This will run on framework thread -> just load whatever it's suppose to load
 // Which, is nice cause it means that I can add things from different windows here and run it all under the same code
 
-internal static class PictoManager
+internal static partial class PictoManager
 {
     private static string Tag = "PictoManager";
 
@@ -73,11 +74,21 @@ internal static class PictoManager
     }
 
     // Helper methods for common draws
-    public static void DrawArrow(Vector3 targetPos, uint fillColor, uint outlineColor, bool scaleWithDistance = true)
+    public static void DrawArrow(Vector3 origin, float rotation, float backRadius, float tipRadius, float depth, float wingSpread, float notchFrac, uint color)
     {
         AddDrawCommand(pictoDraw =>
         {
-            Picto_TriangleRotate(pictoDraw, targetPos, fillColor, outlineColor, scaleWithDistance);
+            DrawCrazyArrow(pictoDraw, origin, rotation, backRadius, tipRadius, depth, wingSpread, notchFrac, color);
+        });
+    }
+
+    public static void DrawArrowToward(Vector3 target, float backRadius, float tipRadius, float depth, float wingSpread, float notchFrac, uint color, float height = 2f)
+    {
+        var position = Player.Position;
+        position = new(position.X, position.Y + height, position.Z);
+        AddDrawCommand(pictoDraw =>
+        {
+            DrawCrazyArrowToward(pictoDraw, position, target, backRadius, tipRadius, depth, wingSpread, notchFrac, color);
         });
     }
 
@@ -116,34 +127,13 @@ internal static class PictoManager
         });
     }
 
-    public static void TestVfxCircle(string id, Vector3 origin, bool isSelected, string vfx)
+    public static void DrawGatheringFan(NodeLocation location, Vector3 selectedNode)
     {
-        Vector4 color = isSelected ? C.Picto_SelectedGatherBase : C.Picto_GatherBase;
-
-
-        AddDrawCommand(pictoDraw =>
-        {
-            PctService.VfxRenderer.AddOmen($"{id}", vfx, origin, new(3, 7, 3), color: color);
-        });
-    }
-
-    public static void DrawNodeLocation(Vector3 position, bool isSelected)
-    {
-        Vector4 color = isSelected ? C.Picto_SelectedGatherBase : C.Picto_GatherBase;
-        AddDrawCommand(pictoDraw =>
-        {
-            pictoDraw.AddDot(position, 4, ImGui.ColorConvertFloat4ToU32(color));
-        });
-    }
-
-    public static void DrawGatheringFan(GatheringNode location, bool isSelected)
-    {
-        var fanColor_Gather = isSelected ? C.Picto_SelectedFan : C.Picto_GatherFanColor;
-        var fanColor_Flight = isSelected ? C.Picto_SelectedFan : C.Picto_FlightFanColor;
+        var fanColor_Gather = location.Position == selectedNode ? C.Picto_SelectedFan : C.Picto_GatherFanColor;
+        var fanColor_Flight = location.Position == selectedNode ? C.Picto_SelectedFan : C.Picto_FlightFanColor;
 
         var gatherFan = location.Gathering_FanInfo;
         var flightFan = location.Flight_FanInfo;
-
         Vector3 gatherFanPos = new(location.Position.X, location.Position.Y + gatherFan.Fan_Height, location.Position.Z);
 
         float pictoStart = (gatherFan.Fan_StartAngle + 180f) % 360f;
@@ -222,8 +212,34 @@ internal static class PictoManager
                     Utils.ToUintABGR(fanColor_Flight));
             });
         }
+    }
+    public static void DrawFanOutline(Vector3 nodePos, FanInfo fan, Vector4 color)
+    {
+        var center = nodePos + new Vector3(0, fan.Fan_Height, 0);
+        float arc = ((fan.Fan_EndAngle - fan.Fan_StartAngle) % 360f + 360f) % 360f;
+        int steps = Math.Max(1, (int)(arc / 5f));
 
-        DrawNodeLocation(location.Position, isSelected);
+        AddDrawCommand(pictoDraw =>
+        {
+            for (int i = 0; i <= steps; i++)
+                pictoDraw.PathLineTo(FanFinder.PointOnFan(center, fan.Fan_StartAngle + arc * i / steps, fan.Fan_DistanceMax));
+            for (int i = steps; i >= 0; i--)
+                pictoDraw.PathLineTo(FanFinder.PointOnFan(center, fan.Fan_StartAngle + arc * i / steps, fan.Fan_DistanceMin));
+            pictoDraw.PathStroke(Utils.ToUintABGR(color), PctStrokeFlags.Closed, 3);
+        });
+    }
+    public static void DrawSphere(NodeLocation location, Vector3 selectedNode)
+    {
+        var color = C.Picto_GeneralSphere;
+        if (location.Position == selectedNode)
+        {
+            color = C.Picto_SelectedSphere;
+        }
+
+        AddDrawCommand(pictoDraw =>
+        {
+            pictoDraw.AddSphere(location.Position, 0.5f, Utils.ToUintABGR(color));
+        });
     }
 
     /// <summary>

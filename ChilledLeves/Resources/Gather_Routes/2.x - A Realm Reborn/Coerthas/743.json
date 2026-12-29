@@ -5,99 +5,18 @@
   "zoneName": "Coerthas",
   "expansionId": 0,
   "gatheringJob": 16,
-  "nodeInfo": [
-    {
-      "baseId": 30910,
-      "position": {
-        "x": 154.0484,
-        "y": 273.8627,
-        "z": 59.26372
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 17,
-        "fan_EndAngle": 88,
-        "fan_DistanceMin": 1.4,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 17,
-        "fan_EndAngle": 88,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 30909,
-      "position": {
-        "x": 138.8264,
-        "y": 281.7697,
-        "z": 40.74774
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 43,
-        "fan_EndAngle": 73,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 43,
-        "fan_EndAngle": 73,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 30908,
-      "position": {
-        "x": 135.0821,
-        "y": 284.2761,
-        "z": 29.57893
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 87,
-        "fan_EndAngle": 142,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 87,
-        "fan_EndAngle": 142,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 30911,
-      "position": {
-        "x": 120.5391,
-        "y": 285.012,
-        "z": 18.4364
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 286,
-        "fan_EndAngle": 25,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.69
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 286,
-        "fan_EndAngle": 25,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.51
-      },
-      "requiresFlying": false
-    }
+  "nodeIds": [
+    30910,
+    30909,
+    30908,
+    30911
   ],
+  "groupCount": 1,
+  "nodeGroups": {
+    "30910": 0,
+    "30909": 0,
+    "30908": 0,
+    "30911": 0
+  },
   "flyingNeeded": false
 }

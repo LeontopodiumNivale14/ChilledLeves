@@ -72,7 +72,7 @@ namespace ChilledLeves.Scheduler.Tasks
 
         private static (uint baseId, bool flyingRequired) LastNode = (0, false);
 
-        public static void Gathering_TravelToNode(GatheringNode node)
+        public static void Gathering_TravelToNode(RouteNode node)
         {
             bool UpdateLastInfo(bool flying)
             {
@@ -1390,8 +1390,11 @@ namespace ChilledLeves.Scheduler.Tasks
                 center.Z + distance * MathF.Cos(angleRadians)
             );
         }
-        public static Vector3 Gather_RandomFanPosition(GatheringNode nodeInfo, bool flight = false)
+        public static Vector3 Gather_RandomFanPosition(RouteNode nodeInfo, bool flight = false)
         {
+            if (!flight && nodeInfo.Location.TryGetWalkingSpot(Player.Position, out var walkingSpot))
+                return walkingSpot;
+
             var fanMode = flight ? nodeInfo.Flight_FanInfo : nodeInfo.Gathering_FanInfo;
 
             float node_MinAngle = fanMode.Fan_StartAngle;

@@ -5,99 +5,18 @@
   "zoneName": "Abalathia\u0027s Spine",
   "expansionId": 1,
   "gatheringJob": 16,
-  "nodeInfo": [
-    {
-      "baseId": 31271,
-      "position": {
-        "x": -335.9469,
-        "y": -202.3126,
-        "z": 549.9974
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 153,
-        "fan_EndAngle": 265,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.63
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 153,
-        "fan_EndAngle": 265,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.63
-      },
-      "requiresFlying": true
-    },
-    {
-      "baseId": 31269,
-      "position": {
-        "x": -306.5371,
-        "y": -198.544,
-        "z": 536.722
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 137,
-        "fan_EndAngle": 224,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 137,
-        "fan_EndAngle": 224,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "requiresFlying": true
-    },
-    {
-      "baseId": 31272,
-      "position": {
-        "x": -344.1169,
-        "y": -199.0996,
-        "z": 543.3367
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 173,
-        "fan_EndAngle": 267,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 173,
-        "fan_EndAngle": 267,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": true
-    },
-    {
-      "baseId": 31270,
-      "position": {
-        "x": -319.6768,
-        "y": -199.9062,
-        "z": 542.4822
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 82,
-        "fan_EndAngle": 191,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 82,
-        "fan_EndAngle": 191,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "requiresFlying": true
-    }
+  "nodeIds": [
+    31271,
+    31269,
+    31272,
+    31270
   ],
+  "groupCount": 1,
+  "nodeGroups": {
+    "31271": 0,
+    "31269": 0,
+    "31272": 0,
+    "31270": 0
+  },
   "flyingNeeded": true
 }

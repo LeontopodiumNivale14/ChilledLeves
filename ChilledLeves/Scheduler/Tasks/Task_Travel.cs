@@ -82,10 +82,11 @@ namespace ChilledLeves.Scheduler.Tasks
         public static bool Aethernet_GatheringTravel(GatheringRoute routeInfo)
         {
             const string tag = "Travel: Gathering Pathing";
+            var nodes = RouteLoader.GetNodes(routeInfo);
 
             void QueueGatherPath()
             {
-                var node = routeInfo.NodeInfo[0];
+                var node = nodes[0];
 
                 bool optionalFly = C.OptionalFly;
                 bool minFlyDistance = C.Fly_MinDistance < Player.DistanceTo(node.Position);
@@ -109,7 +110,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 {
                     Task_MappingTheRealm.ZoneTravelGaveUpOn = 0;
 
-                    var closestNode = routeInfo.NodeInfo.OrderBy(x => Player.DistanceTo(x.Position)).FirstOrDefault();
+                    var closestNode = nodes.OrderBy(x => Player.DistanceTo(x.Position)).FirstOrDefault();
                     if (Player.DistanceTo(closestNode.Position) < 5)
                     {
                         IceLogging.Verbose($"We're close to the gathering node. So we're going to continue on", tag);
@@ -125,7 +126,7 @@ namespace ChilledLeves.Scheduler.Tasks
                 else if (Task_MappingTheRealm.CanTravelToZone(routeInfo.TerritoryId))
                 {
                     // Only gets us into the zone, then we path to the node from wherever we ended up
-                    var headFor = routeInfo.NodeInfo[0].Position;
+                    var headFor = nodes[0].Position;
 
                     IceLogging.Debug($"Letting MappingTheRealm take us to zone {routeInfo.TerritoryId}", tag);
                     Task_MappingTheRealm.StopRoute();

@@ -5,283 +5,34 @@
   "zoneName": "Norvrandt",
   "expansionId": 3,
   "gatheringJob": 17,
-  "nodeInfo": [
-    {
-      "baseId": 32487,
-      "position": {
-        "x": 528.912,
-        "y": 5.277977,
-        "z": 654.0458
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.3
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 44,
-        "fan_EndAngle": 201,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.22
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32486,
-      "position": {
-        "x": 494.3859,
-        "y": 6.00441,
-        "z": 658.5426
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.48
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32485,
-      "position": {
-        "x": 477.2915,
-        "y": 4.828667,
-        "z": 665.1144
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.37
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.74
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32483,
-      "position": {
-        "x": 488.8229,
-        "y": 3.165237,
-        "z": 713.7485
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32481,
-      "position": {
-        "x": 511.6048,
-        "y": 2.107066,
-        "z": 728.6092
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32484,
-      "position": {
-        "x": 456.6041,
-        "y": 5.609596,
-        "z": 675.5284
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.36
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.98
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32480,
-      "position": {
-        "x": 515.4694,
-        "y": 1.525092,
-        "z": 734.3022
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 326,
-        "fan_EndAngle": 235,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 326,
-        "fan_EndAngle": 235,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.21
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32482,
-      "position": {
-        "x": 485.2023,
-        "y": 3.726415,
-        "z": 728.23
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.29
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.61
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32479,
-      "position": {
-        "x": 503.4877,
-        "y": 4.004234,
-        "z": 750.6669
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.49
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32478,
-      "position": {
-        "x": 528.0406,
-        "y": -0.8183131,
-        "z": 755.8118
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.49
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.77
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32489,
-      "position": {
-        "x": 480.1306,
-        "y": 7.393873,
-        "z": 752.6085
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.43
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 0.98
-      },
-      "requiresFlying": false
-    },
-    {
-      "baseId": 32488,
-      "position": {
-        "x": 504.8556,
-        "y": 5.050693,
-        "z": 764.7231
-      },
-      "gathering_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 1,
-        "fan_DistanceMax": 2,
-        "fan_Height": 0.41
-      },
-      "flight_FanInfo": {
-        "fan_StartAngle": 0,
-        "fan_EndAngle": 359,
-        "fan_DistanceMin": 2.5,
-        "fan_DistanceMax": 4,
-        "fan_Height": 1.08
-      },
-      "requiresFlying": false
-    }
+  "nodeIds": [
+    32487,
+    32486,
+    32485,
+    32483,
+    32481,
+    32484,
+    32480,
+    32482,
+    32479,
+    32478,
+    32489,
+    32488
   ],
+  "groupCount": 1,
+  "nodeGroups": {
+    "32487": 0,
+    "32486": 0,
+    "32485": 0,
+    "32483": 0,
+    "32481": 0,
+    "32484": 0,
+    "32480": 0,
+    "32482": 0,
+    "32479": 0,
+    "32478": 0,
+    "32489": 0,
+    "32488": 0
+  },
   "flyingNeeded": false
 }

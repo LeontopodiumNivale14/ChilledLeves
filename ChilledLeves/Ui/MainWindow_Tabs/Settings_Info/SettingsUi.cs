@@ -40,6 +40,13 @@ public static partial class SettingsUi
         // Safety
         SafetyGrabLeveDelay,
         Safety_InteractingDelay,
+
+        // Route Editor
+        Route_SaveLoc,
+        Node_SaveLoc,
+        Node_Recording,
+        Route_LoadExport,
+        Route_PictoColors,
     ];
 
     // Only need to make this once, the search + drawing is all handled by ChillCore
